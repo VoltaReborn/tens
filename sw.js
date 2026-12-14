@@ -1,5 +1,5 @@
 // Tens PWA — versioned shell, safe offline responses and explicit update activation.
-const CACHE_VERSION = 'v142';
+const CACHE_VERSION = 'v144';
 const STATIC_CACHE = `tens-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `tens-runtime-${CACHE_VERSION}`;
 const base = self.registration.scope;
