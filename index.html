@@ -3425,6 +3425,7 @@
         linear-gradient(160deg, rgba(4,20,16,0.96), rgba(4,9,13,0.98));
       color: var(--text);
       overflow-y: auto;
+      overflow-x: hidden;
       overscroll-behavior: contain;
     }
 
@@ -3866,7 +3867,220 @@
       color: #171100;
     }
 
-</style>
+
+    /* v142: theme scrollbars on all scrolling surfaces. */
+    * { scrollbar-width: thin; scrollbar-color: #bca05a #101b29; }
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-track { background: #101b29; border-radius: 999px; }
+    *::-webkit-scrollbar-thumb { background: #bca05a; border: 2px solid #101b29; border-radius: 999px; }
+    *::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+    *::-webkit-scrollbar-corner { background: #101b29; }
+    .toast { z-index: 10000; }
+    #choiceClose[hidden] { display: none !important; }
+
+    /* v142: premium home and shared menu surfaces; board geometry is unchanged. */
+    .splashOverlay {
+      --home-gold: #f4d88c;
+      padding: calc(12px + var(--safe-top)) 16px calc(12px + var(--safe-bottom));
+      background: radial-gradient(ellipse at 50% 24%, #174c86 0%, transparent 49%),
+        radial-gradient(ellipse at 14% 88%, #0c3764 0%, transparent 46%),
+        linear-gradient(145deg,#07182e 0%,#040e20 55%,#06182d 100%);
+      align-items: safe center;
+    }
+    .homeDecor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index:0; }
+    .homeDecor::before, .homeDecor::after {
+      content:""; opacity: 1; position: absolute; inset: auto; width: min(150vw, 850px); height: 38%;
+      border: 1px solid #69b6ff66; border-radius: 50%;
+      box-shadow: 0 0 28px #2299ff33, inset 0 0 35px #1b73be33;
+      background: linear-gradient(170deg,#1b79c321,transparent 62%);
+      transform: rotate(-24deg); z-index: 0;
+    }
+    .homeDecor::before { top: 1%; left: calc(50% - min(92vw, 500px)); }
+    .homeDecor::after { bottom: -18%; right: calc(50% - min(92vw, 500px)); border-color:#efc56885; }
+    .splashCard {
+      z-index: 1; width: min(100%, 370px); max-height: none; overflow: visible;
+      display: flex; flex-direction: column; gap: clamp(9px, 1.7dvh, 16px);
+      padding: 0 4px; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+      backface-visibility: visible;
+    }
+    .splashHero { position: relative; display: flex; flex-direction: column; padding: 0 0 8px; isolation: isolate; gap: 0; }
+    .homeHalo { position:absolute; top: 10%; left: 50%; width: 92%; aspect-ratio: 1.5; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse,#3d91da42,transparent 68%); z-index:-1; }
+    .homeFan { position:relative; width: min(88%, 280px); height: clamp(105px, 22dvh, 190px); }
+    .homeHeroCard { position:absolute; top: 9%; left:50%; width: clamp(65px, 13.4dvh, 115px); aspect-ratio: 5/7; border-radius: 10%;
+      border:1px solid #fff7df; background:linear-gradient(155deg,#fffefa 25%,#f3f0e8 65%,#cbd3dc); color:#141a23;
+      box-shadow: 0 9px 24px #0008,inset 0 0 0 3px #ffffff55; display:grid; place-items:center; }
+    .homeHeroCard span { position:absolute; top:6%; left:8%; font-size:clamp(16px,3.8dvh,34px); font-weight:900; letter-spacing:-.08em; line-height:.93; }
+    .homeHeroCard small { display:block; font-size:.56em; letter-spacing:0; }
+    .homeHeroCard b { font-size:clamp(35px,8.6dvh,78px); line-height:1; padding-top:13%; }
+    .homeHeroCard.left { transform:translateX(-110%) translateY(9%) rotate(-19deg); }
+    .homeHeroCard.right { transform:translateX(10%) translateY(9%) rotate(19deg); }
+    .homeHeroCard.right span { left:auto; right:8%; text-align:right; }
+    .homeHeroCard.center { transform:translateX(-50%) translateY(-4%); z-index:2; color:#b91f31; border-color:#ffe5a8; box-shadow:0 9px 25px #0009,0 0 25px #e6ba6350,inset 0 0 0 3px #ffffff55; }
+    .homeWordmark { position:relative; z-index:3; margin-top:clamp(-25px,-2.5dvh,-12px); font-family:Georgia,'Times New Roman',serif; font-size:clamp(56px, 10.3dvh, 94px); line-height:.96; letter-spacing:-.07em; font-weight:700; color:#ffe09c; text-shadow:0 2px 1px #8b571c,0 5px 7px #0009; }
+    @supports (-webkit-background-clip:text) { .homeWordmark { background:linear-gradient(#fff5d0 5%,#ffdc83 42%,#c88b32 65%,#fff0be 95%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; filter:drop-shadow(0 2px 0 #80501b) drop-shadow(0 5px 7px #0009); } }
+    .homeOrnament { color:#f1cc78; display:flex; align-items:center; gap:8px; width:70%; margin-top:10px; }
+    .homeOrnament i { flex:1; height:1px; background:linear-gradient(90deg,transparent,#e8c069); }
+    .homeOrnament i:last-child { transform:rotate(180deg); }
+    .homeOrnament b { font-size:10px; }
+    .splashActions { gap:clamp(7px,1.2dvh,11px); margin:0; }
+    .splashBtn { min-height:clamp(47px,7.3dvh,64px); padding:9px 16px; display:grid; grid-template-columns:28px minmax(0,1fr) 15px; align-items:center; gap:13px;
+      background:radial-gradient(ellipse at 50% 0%,#2d639b42,transparent 65%),linear-gradient(180deg,#153554,#0a1a30); border:1px solid #7b9ab96b;
+      border-radius:16px; color:#f4f7ff; font-weight:750; font-size:1.05rem; box-shadow:inset 0 1px 0 #d0e8ff24,0 5px 12px #0005; transition:transform 110ms ease,border-color 140ms ease; }
+    .splashBtn.primary { min-height:clamp(52px,8dvh,72px); background:linear-gradient(180deg,#fff0b7 0%,#f1cb76 35%,#d99d43 77%,#efc36d 100%); color:#201607; border:1px solid #ffe7ab; box-shadow:inset 0 0 0 2px #fff1b54d,0 5px 18px #0006,0 0 20px #e7ad4c35; font-size:1.25rem; }
+    .homeIcon { width:25px; height:25px; color:#e9c97d; }
+    .primary .homeIcon { color:#30200a; }
+    .homeButtonText { min-width:0; }
+    .splashBtn small { font-size:.75rem; font-weight:550; color:#c1d2e6; margin-top:4px; line-height:1.2; }
+    .homeArrow { color:#acc4df; font-size:1.5rem; font-weight:400; text-align:right; }
+    .primary .homeArrow { color:#65461d; }
+    .splashBtn:active { transform:scale(.98); }
+    .homeSecondary { align-self:center; display:flex; align-items:center; justify-content:center; gap:8px; min-height:38px; background:none; border:0; color:#adc6e1; font-size:.82rem; font-weight:650; cursor:pointer; }
+    .homeSecondary .homeIcon { width:18px; height:18px; color:#b0c8e2; }
+    .homeSecondary span { font-size:1.1rem; }
+    .splashBtn:focus-visible,.homeSecondary:focus-visible,.drawerMenuBtn:focus-visible { outline:2px solid #ffdf92; outline-offset:3px; }
+    @media (hover:hover) { .splashBtn:hover { border-color:#e4c177; } .homeSecondary:hover { color:#fff; } }
+    @media (max-height:680px) { .splashCard { gap:7px; } .splashHero { padding-bottom:2px; } .homeFan { height:clamp(90px,19dvh,130px); } .homeHeroCard { width:clamp(60px,11.6dvh,90px); } .homeWordmark { font-size:clamp(49px,8.6dvh,66px); } .homeOrnament { margin-top:5px; } .splashActions { gap:6px; } .splashBtn { min-height:46px; padding-block:7px; } .splashBtn.primary { min-height:49px; } }
+    @media (prefers-reduced-motion:reduce) { .splashBtn { transition:none; } }
+    .drawerBody,.subpage.subSwipeActive { background:linear-gradient(160deg,#152d47,#091525 70%); border-color:#52799c70; }
+    .drawerHead { border-bottom-color:#648bb445; }
+    .drawerTitle { color:#ffe3a0; font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; letter-spacing:-.03em; }
+    .drawerMenuBtn { background:linear-gradient(180deg,#25415e,#12243b); border-color:#698cb04d; box-shadow:inset 0 1px 0 #ffffff12; }
+    .drawerTab { background:linear-gradient(180deg,#142b45,#081728); border-color:#6b91b76b; }
+    .subTop { background:#13283f; backdrop-filter:none; }
+    .modalCard,#newGameConfirmModal .choicePanel { background:linear-gradient(155deg,#1a344e,#0a182a); border-color:#6c8fb66b; }
+    #newGameConfirmModal .setupGroup { background:#07182b66; border-color:#668eb849; }
+    #newGameConfirmModal .setupSelect { background:#0c2139; border-color:#709ac169; }
+    #newGameConfirmModal .difficultyItem { background:linear-gradient(#24435f,#132b43); border-color:#7095ba55; min-height:44px; }
+    #newGameConfirmModal .difficultyItem.active { background:linear-gradient(#584b2f,#302b24); border-color:#e6bd67; }
+    #newGameConfirmModal .primaryChoice { background:linear-gradient(#ffe4a0,#dca94f); color:#211607; }
+    .homeStatsGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:10px 0; }
+    .homeStat { display:flex; flex-direction:column; justify-content:space-between; gap:9px; min-height:85px; padding:11px; border:1px solid #6c91b64d; border-radius:13px; background:linear-gradient(155deg,#203e5d,#11253b); box-shadow:inset 0 1px 0 #ffffff12; }
+    .homeStat span { color:#c1d4e8; font-size:.72rem; font-weight:650; }
+    .homeStat strong { color:#f7d990; font-size:1.55rem; font-variant-numeric:tabular-nums; }
+
+    /* v142 — premium board. Keep the installed-iOS safe-area workaround and felt selection. */
+    .homeWordmark { letter-spacing:-.035em; padding:.045em .13em .08em; line-height:1.04; max-width:100%; overflow:visible; }
+    .homeOrnament { margin-top:5px; }
+    .app { --board-surface: #102238; --board-deep: #0a1728; --board-edge: #6286ae66;
+      grid-template-rows:minmax(0,27fr) minmax(0,28fr) minmax(0,14fr) minmax(0,31fr);
+      background:radial-gradient(ellipse at 50% 0%,#9dc9ff1a,transparent 45%),radial-gradient(ellipse at 80% 100%,#497abd1c,transparent 55%),linear-gradient(160deg,#0002,#0005),var(--felt);
+    }
+    @supports (background:color-mix(in srgb,red,blue)) {
+      .app { --board-surface:color-mix(in srgb,#14283f 85%,var(--felt) 15%); --board-deep:color-mix(in srgb,#091422 93%,var(--felt-deep) 7%); }
+    }
+    .app .panel { border-radius:12px; border-color:var(--board-edge); background:linear-gradient(155deg,var(--board-surface),var(--board-deep) 85%); box-shadow:inset 0 1px 0 #c5e1ff1c,0 3px 10px #0004; }
+    .app .opponentsPanel { border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; }
+    .opponent { grid-template-columns:12px minmax(0,1fr) 12px; grid-template-rows:19px minmax(0,1fr); padding:1px; border-radius:11px; border:1px solid var(--board-edge); background:linear-gradient(155deg,var(--board-surface),var(--board-deep)); box-shadow:inset 0 1px 0 #c5e1ff1c,0 2px 7px #0003; }
+    .oppName { justify-self:stretch; max-width:100%; padding:0 4px; gap:4px; text-shadow:0 1px 1px #0006; font-size:clamp(.60rem,2.35vw,.81rem); }
+    .oppNameText { flex:0 1 auto; }
+    .handPill { padding:2px 4px; font-size:clamp(.48rem,1.75vw,.61rem); box-shadow:none; background:#0a1525; border-color:#ad914f8c; color:#f0d99e; font-variant-numeric:tabular-nums; }
+    .oppTotal { white-space:nowrap; color:#c3d8ee; font-size:clamp(.48rem,1.8vw,.63rem); font-weight:750; font-variant-numeric:tabular-nums; flex:none; }
+    .oppTotal.last { color:#ff9a96; font-weight:950; }
+    .oppTurn { flex:none; width:6px; height:6px; border-radius:50%; background:#f5d687; box-shadow:0 0 5px #f0ca6880; }
+    .opponent.isCurrent .oppNameText { color:#ffe3a0; }
+    .pilePanel { display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; gap:3px; padding:4px 5px; }
+    .pileHeader { display:flex; align-items:center; justify-content:space-between; gap:5px; min-width:0; }
+    .pileHeader .badge,.pileHeader .densityBadge { position:static; background:none; padding:0; border:0; font-size:clamp(.57rem,2.1vw,.71rem); line-height:1.15; }
+    .pileHeader .badge { color:#e6c779; letter-spacing:.10em; }
+    .pileHeader .densityBadge { color:#b7c9dd; white-space:nowrap; letter-spacing:0; }
+    .pileLayout { padding:0 1px; min-height:0; height:100%; }
+    .pileLayout.centerLive .pileCurrentWrap { border:1px solid #87b9ed30; background:radial-gradient(ellipse at 50% 45%,#4a91d42b,transparent 80%),linear-gradient(150deg,#14324b60,#0b1a2c50); border-radius:10px; padding-top:14px; }
+    .liveBadge { background:linear-gradient(#ffe7a7,#dba953); border-color:#ffe3a48c; color:#251707; font-size:.53rem; padding:2px 6px; letter-spacing:.07em; }
+    .pileCurrentCardSlot[data-live-count="0"]::after { content:'Empty pile'; color:#b4c9e0; font-size:.65rem; font-weight:700; text-align:center; border:1px dashed #88b0dc55; border-radius:8px; padding:10px 6px; }
+    .pileInlineLog { padding:2px 3px; border-left:0; overflow-y:auto; overscroll-behavior:contain; }
+    .pileGuide { min-width:0; text-align:center; color:#f2d99b; font-weight:750; font-size:clamp(.61rem,2.4vw,.75rem); line-height:1.15; padding:4px 2px; background:#0716299c; border:1px solid #b59c5e45; border-radius:7px; }
+    .pileFooter { display:flex; align-items:center; min-width:0; gap:4px; }
+    .pileFooter .pileAction { position:relative; flex:1 1 0; left:auto; bottom:auto; transform:none; min-width:0; max-width:none; border:0; border-radius:0; background:none; box-shadow:none; color:#c5d7ec; text-align:left; font-size:clamp(.54rem,2.05vw,.66rem); padding:2px; opacity:1; }
+    .pileFooter .pileAction.flash { animation:boardActionPulse 520ms ease; }
+    @keyframes boardActionPulse { from {color:#ffedb4;} to {color:#c5d7ec;} }
+    .pilePanel.centerLiveMode .pileFooter .quickLogBtn { position:static; left:auto!important; right:auto; bottom:auto; transform:none; padding:4px 7px; min-height:24px; min-width:0; flex:none; border-radius:7px; background:linear-gradient(#1e3956,#0b1c30); border-color:#799cc45c; color:#f4d58c; font-size:.57rem; box-shadow:inset 0 1px 0 #d5e9ff14; }
+    .pilePanel.centerLiveMode .pileFooter .quickLogBtn.on { background:linear-gradient(#ffe7a7,#dba953); color:#271c0b; border-color:#ffe4a9; }
+    .myTablePanel { padding:14px 3px 2px; }
+    .myTablePanel .badge { background:none; border:0; opacity:1; color:#d6e3f3; font-size:.55rem; letter-spacing:.09em; top:3px; padding:0 2px; }
+    .myTableGrid { padding:0 26px 0 3px; }
+    .handPanel { padding-bottom:25px; }
+    .handMeta { align-items:center; }
+    .handMeta span { white-space:nowrap; font-size:clamp(.51rem,1.85vw,.63rem); border-color:#7b9fc24a; background:#081829c9; padding:3px 5px; color:#cedced; }
+    .handPanel.yourTurn #handScrollBadge { color:#ffe3a0; border-color:#d4ab5485; background:#3c3022a3; }
+    .handPointsBadge { border-color:#d4ad6078; background:linear-gradient(#233449,#0a1627); color:#ffe6a8; box-shadow:inset 0 1px 0 #ffe7a316,0 2px 5px #0003; }
+    .app .card:not(.selected):not(.queuedNext):not(.expertSuggested):not(.playable) { box-shadow:0 2px 6px #0006,inset 0 1px 0 #ffffff30; }
+    .app .pileCurrentCardSlot .card { box-shadow:0 6px 16px #0008,inset 0 1px 0 #fff5; }
+    @media(max-height:690px) {
+      .app { grid-template-rows:minmax(0,26fr) minmax(0,29fr) minmax(0,14fr) minmax(0,31fr); }
+      .opponent { grid-template-rows:16px minmax(0,1fr); grid-template-columns:8px minmax(0,1fr) 8px; }
+      .pilePanel { gap:2px; padding:3px 4px; } .pileGuide { padding:2px 1px; }
+      .pilePanel.centerLiveMode .pileFooter .quickLogBtn { min-height:21px; padding:3px 6px; }
+      .myTablePanel { padding-top:12px; } .myTablePanel .badge { top:2px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .pileFooter .pileAction.flash { animation:none; } }
+
+    /* v142: guidance is opt-in, with no empty board row when disabled. */
+    .pilePanel { grid-template-rows:auto minmax(0,1fr) auto; }
+    .pilePanel.withGuidance { grid-template-rows:auto minmax(0,1fr) auto auto; }
+    #pileGuide[hidden],#guidanceOptions[hidden] { display:none!important; }
+    .app .card.pickupWarning.playable { outline-color:#ff8f72; box-shadow:inset 0 0 0 2px #ff8f72,0 2px 6px #0006; }
+    .app .card.pickupWarning.playable::before { content:'!'; position:absolute; z-index:3; right:3px; top:3px; width:13px; height:13px; border-radius:50%; background:#ab3929; color:white; font:bold 10px/13px system-ui; text-align:center; }
+    .settingsTabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .settingsTabBtn { min-width:0; padding:8px 4px; font-size:.72rem; }
+    .themePreview { border:1px solid #88aace66; border-radius:13px; background:linear-gradient(155deg,#0001,#0007),var(--felt); padding:12px 9px; margin:8px 0 12px; display:grid; gap:9px; }
+    .themePreviewTop { display:flex; justify-content:space-between; gap:6px; align-items:center; color:#fff0c4; font-size:.65rem; font-weight:800; }
+    .themePreviewCards { --card-w:42px; --card-h:59px; display:flex; align-items:center; justify-content:center; gap:6px; padding:8px; border:2px solid transparent; border-radius:9px; background:linear-gradient(155deg,#14283fe6,#091422f2); }
+    .themePreviewCards[data-border='static'],.themePreviewCards[data-border='racer'] { border-color:var(--turn-outline-color); }
+    .themePreviewCards[data-border='rainbow'] { border-color:#f0ca68 #4bd9ff #b78cff #6ee78d; }
+    .themePreviewCards .card { cursor:default; flex:none; }
+    .themePresetGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:8px 0 12px; }
+    .themePreset { display:flex; align-items:center; gap:6px; min-height:44px; text-align:left; padding:7px; background:linear-gradient(155deg,#1b344e,#0b192b); border:1px solid #87aace55; border-radius:9px; color:#e1ecf8; font-size:.68rem; font-weight:800; }
+    .themePreset[aria-pressed='true'] { border-color:#f0ca68; color:#ffe5a5; box-shadow:0 0 0 1px #f0ca6840; }
+    .themeSwatch { width:23px; height:28px; border-radius:5px; border:1px solid #ffffff55; flex:none; background:linear-gradient(140deg,var(--swatch),#0009); }
+    .guideSettingNote { color:#bacbe0; font-size:.73rem; line-height:1.4; }
+    .guideSettingNote strong {color:#f0ca68;}
+    .sectionBox .difficultyList { margin-top:8px; }
+    @media(max-width:340px) { .themePreviewCards { --card-w:32px; --card-h:45px; gap:4px; padding:6px; } .themePreset { font-size:.60rem; padding:5px; } }
+
+    /* v142: isolated, interactive practice experience. */
+    .learnDialog { color:#f3f7ff; border:1px solid #7293b66b; border-radius:22px; padding:0; width:min(94vw,430px); max-width:94vw; max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 20px); margin:auto; background:radial-gradient(ellipse at 50% 0%,#204e7c70,transparent 55%),linear-gradient(145deg,#102840,#071426 76%); box-shadow:0 24px 80px #000b,inset 0 1px 0 #d9ecff28; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#b99a56 #0a1728; }
+    .learnDialog::backdrop { background:#030b17dd; }
+    .learnDialog::-webkit-scrollbar { width:7px; height:7px; } .learnDialog::-webkit-scrollbar-track {background:#0a1728;} .learnDialog::-webkit-scrollbar-thumb {background:#b99a56;border:1px solid #0a1728;border-radius:8px;}
+    .learnInner { padding:clamp(12px,3.5vw,20px); display:grid; gap:12px; }
+    .learnHead { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .learnHead h2 { color:#ffe0a0; margin:0; font:700 clamp(22px,5.8vw,30px)/1.1 Georgia,serif; }
+    .learnClose,.learnLink,.learnBtn { font:inherit; cursor:pointer; border:1px solid #779cc45e; color:#f0f6ff; background:linear-gradient(#1b3857,#10233a); border-radius:10px; padding:9px 12px; min-height:40px; font-weight:750; }
+    .learnClose { min-width:40px; font-size:20px; line-height:1; padding:6px; }
+    .learnBtn.primary { background:linear-gradient(#ffe7a8,#d8a34b); color:#211606; border-color:#ffe4ab; box-shadow:0 4px 14px #0005,inset 0 1px 0 #fff7d4; }
+    .learnBtn:disabled { opacity:.48; cursor:default; }
+    .learnDialog button:focus-visible { outline:3px solid #80d8ff; outline-offset:2px; }
+    .learnLink { background:transparent; border:0; text-decoration:underline; color:#bcd5ef; font-size:.8rem; padding:6px; min-height:34px; }
+    .learnProgress { display:flex; align-items:center; gap:10px; color:#bcd1e8; font-size:.75rem; font-weight:800; }
+    .learnDots { display:flex; gap:5px; flex:1; } .learnDots i { flex:1; height:5px; border-radius:9px; background:#7fa7d336; } .learnDots i.done { background:#bda56f; } .learnDots i.current { background:#ffe0a0; box-shadow:0 0 8px #f0ca6870; }
+    .learnTitle { margin:0; color:#ffe3a5; font-size:1.17rem; line-height:1.2; }
+    .learnCopy,.learnFeedback { margin:0; color:#e1eaf5; line-height:1.42; font-size:.87rem; }
+    .learnBoard { display:grid; gap:9px; padding:10px; border-radius:14px; background:linear-gradient(150deg,#173653,#091727); border:1px solid #6591bc55; box-shadow:inset 0 1px 0 #d8e9ff12; }
+    .learnZone { display:grid; gap:6px; min-width:0; } .learnZoneLabel { font-size:.68rem; color:#bdd2e9; font-weight:850; letter-spacing:.05em; text-transform:uppercase; }
+    .learnCards { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; min-width:0; }
+    .learnCards .card,.learnCards .backCard { --card-w:clamp(36px,12.5vw,56px); --card-h:calc(var(--card-w)*1.42); flex:none; margin:0; }
+    .learnCards.pile .card { --card-w:clamp(41px,14vw,65px); }
+    .learnCards .card:disabled { opacity:1; }
+    .learnCards .practiceLive { outline:2px solid #f0ca68; outline-offset:-2px; box-shadow:0 0 12px #f0ca6844; }
+    .learnCards .practiceSelected { outline:3px solid #76e8bd; outline-offset:-3px; box-shadow:0 0 13px #63f1b366; }
+    .learnStack { display:grid; position:relative; padding-bottom:8px; } .learnStack .backCard,.learnStack .card { grid-area:1/1; } .learnStack.covered .backCard { transform:translateY(8px); } .learnStack .card { z-index:1; }
+    .learnEmpty { color:#9eb8d2; font-size:.77rem; border:1px dashed #799bc555; border-radius:8px; padding:8px 12px; text-align:center; }
+    .learnFeedback { padding:9px 10px; background:#091827; border:1px solid #7393b645; border-radius:10px; min-height:40px; } .learnFeedback.good { border-color:#6dd4ab88; color:#baf4d9; } .learnFeedback.try { border-color:#e3b36988; color:#ffe0a0; }
+    .learnActions { display:flex; gap:8px; align-items:center; } .learnActions .primary { flex:1; } .learnActions .learnBtn { flex-shrink:0; }
+    .learnFoot { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .learnChoices { display:grid; gap:7px; } .learnChoices .learnBtn { text-align:left; }
+    .learnScore { width:100%; border-collapse:collapse; font-size:.79rem; text-align:right; } .learnScore th,.learnScore td { padding:7px 4px; border-bottom:1px solid #789bc333; } .learnScore th:first-child,.learnScore td:first-child { text-align:left; } .learnScore th { color:#c7d9ec; font-size:.72rem; }
+    .learnOpt { display:flex; align-items:flex-start; gap:10px; padding:10px; background:#152e46; border-radius:10px; font-size:.84rem; line-height:1.35; } .learnOpt input { accent-color:#e5ba61; width:20px; height:20px; flex:none; margin:0; }
+    .learnWelcomeIcon { text-align:center; font-size:2.5rem; color:#ffe1a2; text-shadow:0 0 20px #e4b34c55; }
+    @media(max-height:650px) { .learnInner { gap:8px; padding:10px; } .learnBoard { padding:7px; gap:6px; } .learnCards .card,.learnCards .backCard { --card-w:clamp(32px,11vw,46px); } .learnCards.pile .card { --card-w:clamp(36px,12vw,50px); } }
+    .learnMotionLayer { position:fixed; inset:0; pointer-events:none; z-index:100; }
+    .learnMotionLayer .motionSprite,.learnMotionLayer .blindFlipSprite { pointer-events:none; }
+    .learnCards.pile { min-height:calc(clamp(41px,14vw,65px)*1.42); }
+    .learnCards.practiceHand { min-height:calc(clamp(36px,12.5vw,56px)*1.42); }
+    .learnCards.pile.overplayShrink .practiceLive { animation:liveCardRetreat 900ms ease both; }
+    .learnZone.practicePile.overplayImpact { animation:overplayPanelImpact 560ms cubic-bezier(.16,.76,.18,1) both; border-radius:9px; }
+    .learnDialog[aria-busy="true"] { touch-action:none; overflow:hidden; }
+    @media(max-height:650px) { .learnCards.pile { min-height:calc(clamp(36px,12vw,50px)*1.42); } .learnCards.practiceHand { min-height:calc(clamp(32px,11vw,46px)*1.42); } }
+  </style>
 </head>
 <body class="face-light splash-active" data-cardback="classic">
   <main class="app" id="app" aria-label="Tens mobile compact board">
@@ -3875,12 +4089,7 @@
     </section>
 
     <section class="panel pilePanel" id="pilePanel" aria-label="Full pile">
-      <div class="badge">PILE</div>
-      <div class="densityBadge" id="pileDensityBadge">6/row + live</div>
-      <button class="quickLogBtn quickScoresBtn" id="quickScoresBtn" type="button">SCORE</button>
-      <button class="quickLogBtn quickHintBtn" id="quickHintBtn" type="button" aria-label="Open hint">?</button>
-      <button class="quickLogBtn" id="quickLogBtn" type="button">LOG</button>
-      <div class="pileAction" id="pileAction">Ready</div>
+      <div class="pileHeader"><div class="badge">PILE</div><div class="densityBadge" id="pileDensityBadge">Empty pile</div></div>
       <div class="pileLayout" id="pileLayout">
         <div class="pileArchiveGrid leftArchive" id="pileGridLeft" aria-label="Older pile cards left of live card"></div>
         <div class="pileCurrentWrap" aria-label="Current live pile card or cards">
@@ -3889,6 +4098,13 @@
         </div>
         <div class="pileInlineLog" id="pileInlineLog" aria-label="Recent log"></div>
         <div class="pileArchiveGrid rightArchive" id="pileGrid" aria-label="Older pile cards"></div>
+      </div>
+      <div class="pileGuide" id="pileGuide" hidden></div>
+      <div class="pileFooter">
+        <div class="pileAction" id="pileAction" role="status">Ready</div>
+        <button class="quickLogBtn quickScoresBtn" id="quickScoresBtn" type="button" aria-label="Show scores">SCORE</button>
+        <button class="quickLogBtn" id="quickLogBtn" type="button" aria-label="Show recent moves">LOG</button>
+        <button class="quickLogBtn quickHintBtn" id="quickHintBtn" type="button" aria-label="Open hint">?</button>
       </div>
     </section>
 
@@ -3910,21 +4126,26 @@
   </main>
 
   <div class="splashOverlay" id="splashOverlay" aria-label="Tens home screen">
+    <div class="homeDecor" aria-hidden="true"></div>
     <div class="splashCard" role="dialog" aria-label="Tens main menu">
-      <div class="splashHero" aria-label="Tens Card Game">
-        <img class="splashIcon" src="icons/icon-192.png" alt="Tens app icon" />
+      <div class="splashHero" aria-label="Tens Card Game" role="img">
+        <div class="homeHalo" aria-hidden="true"></div>
+        <div class="homeFan" aria-hidden="true">
+          <div class="homeHeroCard left"><span>10<small>♠</small></span><b>♠</b></div>
+          <div class="homeHeroCard right"><span>10<small>♣</small></span><b>♣</b></div>
+          <div class="homeHeroCard center"><span>10<small>♥</small></span><b>♥</b></div>
+        </div>
+        <div class="homeWordmark" aria-hidden="true">Tens</div>
+        <div class="homeOrnament" aria-hidden="true"><i></i><b>◆</b><i></i></div>
       </div>
-
       <div class="splashActions">
-        <button class="splashBtn primary" id="splashStartBtn" type="button">Start New Game<small>choose setup and deal fresh cards</small></button>
-        <button class="splashBtn" id="splashContinueBtn" type="button">Continue Game<small>resume your saved game</small></button>
-        <button class="splashBtn" id="splashRulesBtn" type="button">Rules<small>how rounds, scoring, and winning work</small></button>
+        <button class="splashBtn primary" id="splashStartBtn" type="button"><svg class="homeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5 19 12 8 18.5Z" fill="currentColor" stroke="none"/></svg><span class="homeButtonText">Play</span><span class="homeArrow" aria-hidden="true">›</span></button>
+        <button class="splashBtn " id="splashContinueBtn" type="button"><svg class="homeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg><span class="homeButtonText">Continue<small>Resume your game</small></span><span class="homeArrow" aria-hidden="true">›</span></button>
+        <button class="splashBtn " id="splashRulesBtn" type="button"><svg class="homeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2Zm0 0v15"/></svg><span class="homeButtonText">Learn to Play<small>Interactive practice &amp; rules</small></span><span class="homeArrow" aria-hidden="true">›</span></button>
+        <button class="splashBtn " data-splash-page="statsPage" type="button"><svg class="homeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V13h3v7m3 0V8h3v12m3 0V3h3v17M2 21h20"/></svg><span class="homeButtonText">Statistics</span><span class="homeArrow" aria-hidden="true">›</span></button>
+        <button class="splashBtn " data-splash-page="settingsPage" type="button"><svg class="homeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#10263e"/><circle cx="15" cy="17" r="3" fill="#10263e"/></svg><span class="homeButtonText">Settings</span><span class="homeArrow" aria-hidden="true">›</span></button>
       </div>
-
-      <div class="splashMenuGrid" aria-label="More options">
-        <button class="splashBtn" data-splash-page="settingsPage" type="button">Settings<small>appearance + gameplay</small></button>
-        <button class="splashBtn" data-splash-page="playersPage" type="button">AI Difficulty<small>change AI behavior</small></button>
-      </div>
+      <button class="homeSecondary" data-splash-page="playersPage" type="button"><svg class="homeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v3m6-3v3M3 12H1m22 0h-2M6 6h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z"/><path d="M8 12h1m6 0h1M9 16h6"/></svg> AI difficulty <span aria-hidden="true">›</span></button>
     </div>
   </div>
 
@@ -3943,16 +4164,16 @@
         <div class="drawerHome active" id="drawerHome">
           <nav class="drawerMenu" aria-label="Top-level drawer items">
             <button class="drawerMenuBtn" data-page="hintPage">Hint <small>strategy help</small></button>
+            <button class="drawerMenuBtn" data-page="statsPage" type="button">Statistics <small>your progress</small></button>
             <button class="drawerMenuBtn" data-page="logPage" type="button">Log <small>game history</small></button>
             <button class="drawerMenuBtn" data-page="settingsPage">Settings <small>appearance + gameplay</small></button>
-            <button class="drawerMenuBtn" data-page="playersPage">AI Difficulty <small>change AI behavior</small></button>
             <button class="drawerMenuBtn" id="startNewGameMenuBtn" type="button">Start New Game <small>deal fresh cards</small></button>
             <button class="drawerMenuBtn" data-page="rulesPage">Rules <small>how to play</small></button>
           </nav>
           <div class="drawerInlineUpdate collapsed" id="drawerInlineUpdate" aria-live="polite">
             <div class="sectionBox updateMainBox">
               <h3>App update</h3>
-              <p id="updateStatusText">Current: v128. Latest: unknown.</p>
+              <p id="updateStatusText">Current: v142. Latest: unknown.</p>
               <div class="updateBtnGrid">
                 <button class="miniBtn" id="checkUpdateBtn" type="button">Check for update</button>
                 <button class="miniBtn primaryUpdateBtn hidden" id="forceLatestBtn" type="button">Apply update</button>
@@ -3960,7 +4181,7 @@
             </div>
           </div>
           <div class="drawerFooterTools">
-            <button class="drawerVersionBadge" id="versionPillBtn" type="button" aria-label="App update and version"><strong id="versionLabel">v135</strong><span class="versionUpdateDot" aria-hidden="true"></span></button>
+            <button class="drawerVersionBadge" id="versionPillBtn" type="button" aria-label="App update and version"><strong id="versionLabel">v142</strong><span class="versionUpdateDot" aria-hidden="true"></span></button>
           </div>
         </div>
 
@@ -3991,6 +4212,14 @@
           </div>
         </section>
 
+        <section class="subpage" id="statsPage">
+          <div class="subTop"><button class="backBtn" data-back aria-label="Back to menu">‹</button><div class="subTitle">Statistics</div></div>
+          <div class="sectionBox statsIntro"><h3>Your progress</h3><p>All-time history from your Trainer. Rounds won means going out first, not winning the overall match.</p></div>
+          <div class="homeStatsGrid"><div class="homeStat"><span>Rounds played</span><strong data-stat="roundsCompleted">—</strong></div><div class="homeStat"><span>Rounds won</span><strong data-stat="humanOutFirst">—</strong></div><div class="homeStat"><span>Went out first</span><strong data-stat="roundWinRate">—</strong></div><div class="homeStat"><span>Expert match</span><strong data-stat="expertMatchRate">—</strong></div><div class="homeStat"><span>Recorded turns</span><strong data-stat="turns">—</strong></div><div class="homeStat"><span>Clear opportunities taken</span><strong data-stat="clearsTaken">—</strong></div><div class="homeStat"><span>10 plays</span><strong data-stat="tenUses">—</strong></div><div class="homeStat"><span>Pile pickups from overplays</span><strong data-stat="overplays">—</strong></div></div>
+          <p class="smallHelp" id="statsEmpty">Play a round to start building your history.</p>
+          <p class="smallHelp">Expert match compares your choices with the Expert planner; it is not a skill rating.</p>
+        </section>
+
         <section class="subpage" id="logPage">
           <div class="subTop"><button class="backBtn" data-back>‹</button><div class="subTitle">Game Log</div></div>
           <div class="sectionBox">
@@ -4003,14 +4232,23 @@
         <section class="subpage" id="settingsPage">
           <div class="subTop"><button class="backBtn" data-back>‹</button><div class="subTitle">Settings</div></div>
           <div class="settingsTabs" role="tablist" aria-label="Settings sections">
-            <button class="settingsTabBtn active" type="button" data-settings-tab="appearance">Theme / Appearance</button>
+            <button class="settingsTabBtn active" type="button" data-settings-tab="appearance">Appearance</button>
             <button class="settingsTabBtn" type="button" data-settings-tab="gameplay">Gameplay</button>
+            <button class="settingsTabBtn" type="button" data-settings-tab="guidance">Guidance</button>
           </div>
 
           <div class="settingsTabPanel active" data-settings-panel="appearance">
             <div class="sectionBox collapsible">
               <button class="sectionHeader" type="button" data-collapse-target="appearanceSettingsContent"><span>Theme / Appearance</span><span class="chevron">⌄</span></button>
               <div class="sectionContent" id="appearanceSettingsContent">
+                <div class="themePreview" aria-label="Live appearance preview"><div class="themePreviewTop"><span>LIVE PREVIEW</span><span>Your turn</span></div><div class="themePreviewCards" id="themePreviewCards" aria-hidden="true"><div class="backCard"></div><div class="card" data-rank="10" data-suit="♥"><span class="cornerIndex"><span class="cornerRank">10</span><span class="miniSuit">♥</span></span><span class="cardCenter"><span class="mainRank">10</span></span><span class="suitLine">♥</span></div><div class="card" data-rank="K" data-suit="♠"><span class="cornerIndex"><span class="cornerRank">K</span><span class="miniSuit">♠</span></span><span class="cardCenter"><span class="mainRank">K</span></span><span class="suitLine">♠</span></div></div></div>
+                <div class="controlLabel">Theme presets</div><div class="themePresetGrid" aria-label="Theme presets">
+                  <button type="button" class="themePreset" data-theme="midnight" aria-pressed="false"><span class="themeSwatch" style="--swatch:#173f72"></span>Midnight Blue</button>
+                  <button type="button" class="themePreset" data-theme="classic" aria-pressed="false"><span class="themeSwatch" style="--swatch:#0a5a3c"></span>Classic Felt</button>
+                  <button type="button" class="themePreset" data-theme="royal" aria-pressed="false"><span class="themeSwatch" style="--swatch:#3a265f"></span>Royal Purple</button>
+                  <button type="button" class="themePreset" data-theme="obsidian" aria-pressed="false"><span class="themeSwatch" style="--swatch:#1b2226"></span>Obsidian</button>
+                </div>
+
                 <div class="controlRow faceChoiceRow"><div><label>Card faces</label></div><select id="faceSelect" class="hiddenFaceSelect" aria-hidden="true" tabindex="-1"><option value="light">Light</option><option value="dark">Dark</option></select></div>
                 <div class="faceChoiceGallery" id="faceChoiceGallery" aria-label="Card face options">
                   <button class="faceOption active" type="button" data-facechoice="light" aria-label="Use light card faces"><div class="facePreviewCard light"><div class="fpCorner">A<span class="fpSuit">♠</span></div><div class="fpCenter">♠</div></div><span>Light</span></button>
@@ -4153,18 +4391,13 @@
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section class="subpage" id="playersPage">
-          <div class="subTop"><button class="backBtn" data-back>‹</button><div class="subTitle">AI Difficulty</div></div>
           <select id="aiCount" class="hiddenSetupSelect" aria-hidden="true" tabindex="-1">
             <option value="1">1 AI Player</option>
             <option value="2">2 AI Players</option>
             <option value="3">3 AI Players</option>
             <option value="4" selected>4 AI Players</option>
           </select>
-          <div class="sectionBox">
+          <div class="sectionBox" id="difficultySettingsBox">
             <h3>AI Difficulty</h3>
             <p class="smallHelp">Tap a difficulty to change how AI players choose future moves. This takes effect immediately.</p>
             <select id="difficultySelect" style="display:none" aria-hidden="true">
@@ -4177,7 +4410,22 @@
             </select>
             <div class="difficultyList" id="difficultyList"></div>
           </div>
+          </div>
+          <div class="settingsTabPanel" data-settings-panel="guidance">
+            <div class="sectionBox"><h3>Beginner guidance</h3>
+              <div class="controlRow"><div><div class="controlLabel">Beginner guidance</div><p class="smallHelp">Optional help while playing. Turn off for the original, uncluttered game.</p></div><button type="button" class="toggle" data-toggle="beginnerGuidance" aria-label="Beginner guidance"></button></div>
+              <div id="guidanceOptions" hidden>
+<div class="controlRow"><div><div class="controlLabel">Contextual instructions</div><p class="smallHelp">See what can be played on the current pile during your turn.</p></div><button type="button" class="toggle" data-toggle="contextualGuide" aria-label="Contextual instructions"></button></div>
+<div class="controlRow"><div><div class="controlLabel">Overplay warnings</div><p class="smallHelp">Mark cards that would make you take the pile.</p></div><button type="button" class="toggle" data-toggle="overplayWarnings" aria-label="Overplay warnings"></button></div>
+<div class="controlRow"><div><div class="controlLabel">Confirm overplays</div><p class="smallHelp">Ask before intentionally taking the pile. Blind flips still follow the game rules.</p></div><button type="button" class="toggle" data-toggle="confirmOverplays" aria-label="Confirm overplays"></button></div>
+<div class="controlRow"><div><div class="controlLabel">Explain special events</div><p class="smallHelp">Explain why a clear or pickup gives the same player another turn.</p></div><button type="button" class="toggle" data-toggle="eventGuide" aria-label="Explain special events"></button></div>
+              </div>
+            </div>
+            <p class="guideSettingNote">Expert card hints remain separate, in <strong>Hint</strong>.</p>
+          </div>
         </section>
+
+
 
         <section class="subpage" id="newGamePage">
           <div class="subTop"><button class="backBtn" data-back>‹</button><div class="subTitle">Start New Game</div></div>
@@ -4227,7 +4475,7 @@
         <button class="closeDrawer" id="newGameCancelX" aria-label="Cancel new game">×</button>
       </div>
       <div class="choiceBody">
-        <p class="smallHelp" style="margin:0;color:#d9e5ea">Confirm your setup. Starting will discard the current saved game and deal fresh cards.</p>
+        <p class="smallHelp" id="newGameSetupCopy" style="margin:0;color:#d9e5ea">Choose your opponents and difficulty.</p>
         <div class="setupGroup">
           <label class="setupLabel" for="newGameAiCount">AI Players</label>
           <select class="setupSelect" id="newGameAiCount">
@@ -4242,7 +4490,7 @@
       </div>
       <div class="choiceActions">
         <button id="newGameCancelBtn" type="button">Cancel</button>
-        <button class="primaryChoice" id="newGameConfirmBtn" type="button">Confirm &amp; Start</button>
+        <button class="primaryChoice" id="newGameConfirmBtn" type="button">Start game</button>
       </div>
     </div>
   </div>
@@ -4287,7 +4535,7 @@
   <div class="updateBanner hidden" id="updateToast" role="status" aria-live="polite">
     <div class="updateBannerText">
       <strong>Update available</strong>
-      <span id="updateToastText">Update available: v128</span>
+      <span id="updateToastText">Update available</span>
     </div>
     <div class="updateBannerActions">
       <button class="updateNowBtn" id="updateToastNow" type="button">Apply update</button>
@@ -4295,6 +4543,10 @@
     </div>
   </div>
 
+
+  <dialog class="learnDialog" id="learnDialog" aria-labelledby="learnDialogTitle">
+    <div class="learnInner" id="learnContent"></div>
+  </dialog>
   <script>
     const CARD_RATIO = 1.42;
     const GAP = 3;
@@ -4304,8 +4556,7 @@
     const DISPLAY_RVAL = { A: 14, K: 13, Q: 12, J: 11, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2 };
     const suitOrder = ['♣', '♦', '♥', '♠'];
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const APP_VERSION = 'v135';
-    const UPDATE_CACHE_PREFIXES = ['tens-static-', 'tens-runtime-'];
+    const APP_VERSION = 'v142';
     const AI_STEP_MS = 520;
     const AI_CLEAR_MS = 310;
     const CARD_TO_LIVE_MS = 610;
@@ -4314,6 +4565,11 @@
     const PREF_KEY = 'tens_mobile_wired_settings_v4';
     const TRAINER_KEY = 'tens_mobile_wired_trainer_v1';
     const GAME_KEY = 'tens_mobile_wired_game_v1';
+    const GAME_BACKUP_KEY = GAME_KEY + '_backup';
+    const storageWarnings = new Set();
+    let lastCommittedSave = null;
+    let updateCheckPromise = null;
+    let requiredBlindChoice = false;
     let gameProgressSaveTimer = null;
     let updateCheckTimer = null;
     let latestRemoteVersion = '';
@@ -4337,7 +4593,8 @@
         pileInlineScores: true,
         showSuits: true,
         showHint: true,
-        liveExpertHint: false
+        liveExpertHint: false,
+        beginnerGuidance: false, contextualGuide: true, overplayWarnings: true, confirmOverplays: true, eventGuide: true
       }
     };
 
@@ -4535,10 +4792,18 @@
       }
     }
 
+    function reportStorageFailure(kind, err) {
+      console.warn(`Tens ${kind} storage failed:`, err);
+      if (storageWarnings.has(kind)) return;
+      storageWarnings.add(kind);
+      toast(kind === 'game' ? 'Progress could not be saved. Keep Tens open.' : kind === 'settings' ? 'Settings could not be saved.' : 'Trainer history could not be saved.');
+    }
+
     function saveTrainerMemory() {
       try {
         localStorage.setItem(TRAINER_KEY, JSON.stringify(normalizeTrainer(game.trainer)));
-      } catch (err) {}
+        storageWarnings.delete('trainer');
+      } catch (err) { reportStorageFailure('trainer', err); }
     }
 
     function mergeTrainerLifetimeRoundStats(primary, fallback) {
@@ -4586,6 +4851,10 @@
     }
 
 
+    const guidanceKeys = ['beginnerGuidance','contextualGuide','overplayWarnings','confirmOverplays','eventGuide'];
+    let lastGuideEvent = '';
+    function guidanceOn(key) { return !!(state.toggles.beginnerGuidance && state.toggles[key]); }
+
     function loadPrefs() {
       try {
         const saved = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
@@ -4596,6 +4865,8 @@
         } else if (el.difficultySelect) {
           el.difficultySelect.value = state.difficulty;
         }
+        guidanceKeys.forEach(key => { if (typeof saved[key] === 'boolean') state.toggles[key] = saved[key]; });
+        if (typeof saved.autoPlay === 'boolean') state.toggles.autoPlay = saved.autoPlay;
         if (typeof saved.animations === 'boolean') state.toggles.animations = saved.animations;
         if (typeof saved.multiCardFanIn === 'boolean') state.toggles.multiCardFanIn = saved.multiCardFanIn;
         if (typeof saved.overplayCountSteps === 'boolean') state.toggles.overplayCountSteps = saved.overplayCountSteps;
@@ -4628,7 +4899,9 @@
     function savePrefs() {
       try {
         localStorage.setItem(PREF_KEY, JSON.stringify({
+          ...Object.fromEntries(guidanceKeys.map(key => [key, !!state.toggles[key]])),
           difficulty: state.difficulty,
+          autoPlay: !!state.toggles.autoPlay,
           animations: !!state.toggles.animations,
           multiCardFanIn: !!state.toggles.multiCardFanIn,
           overplayCountSteps: !!state.toggles.overplayCountSteps,
@@ -4651,7 +4924,9 @@
           turnBorderPreset2: state.appearance.turnBorderPreset2,
           turnBorderColor: state.appearance.turnBorderColor
         }));
-      } catch (err) {}
+        storageWarnings.delete('settings');
+        return true;
+      } catch (err) { reportStorageFailure('settings', err); return false; }
     }
 
     function buildGameProgressSnapshot() {
@@ -4699,13 +4974,63 @@
       };
     }
 
-    function saveGameProgress() {
+    // Preserve the existing schema and keys. Only completed actions become checkpoints.
+    function validSavedGame(saved) {
+      if (!saved || saved.schema !== 1 || !Array.isArray(saved.players) ||
+          saved.players.length < 2 || saved.players.length > 5 || !saved.cardsById ||
+          !Array.isArray(saved.pile) || !Number.isInteger(saved.turn) ||
+          saved.turn < 0 || saved.turn >= saved.players.length) return false;
+      const seen = new Set();
+      const validCard = id => {
+        const card = saved.cardsById[id];
+        if (!card || card.id !== id || !RANKS.includes(card.rank) || !SUITS.includes(card.suit) || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      };
+      for (const [index, player] of saved.players.entries()) {
+        if (!player || player.id !== index || !!player.isHuman !== (index === 0) ||
+            !Array.isArray(player.hand) || !Array.isArray(player.stacks) || player.stacks.length !== 4 ||
+            !player.hand.every(validCard)) return false;
+        for (const stack of player.stacks) {
+          if (!stack || (stack.up && !validCard(stack.up)) || (stack.down && !validCard(stack.down))) return false;
+        }
+      }
+      return saved.pile.every(validCard) && (!saved.roundActive || saved.players.every(remainingCount));
+    }
+
+    function readSavedGame() {
+      for (const key of [GAME_KEY, GAME_BACKUP_KEY]) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const saved = JSON.parse(raw);
+          if (validSavedGame(saved)) return { saved, raw, recovered: key === GAME_BACKUP_KEY };
+        } catch (err) { console.warn('Could not read saved game:', err); }
+      }
+      return null;
+    }
+
+    function saveGameProgress({ checkpoint = false, newMatch = false } = {}) {
+      if (game.clearInProgress || requiredBlindChoice || (!checkpoint && game.uiLock)) return false;
+      if (!game.players.length || !Object.keys(game.cardsById || {}).length) return true;
       try {
-        if (game.clearInProgress) return;
-        if (!game.players.length || !Object.keys(game.cardsById || {}).length) return;
-        sanitizePileAfterTen(game);
-        localStorage.setItem(GAME_KEY, JSON.stringify(buildGameProgressSnapshot()));
-      } catch (err) {}
+        const snapshot = buildGameProgressSnapshot();
+        if (!validSavedGame(snapshot)) return false;
+        // Compare without savedAt, so backgrounding or repeated renders do not rewrite storage.
+        const signature = JSON.stringify({ ...snapshot, savedAt: 0 });
+        if (signature === lastCommittedSave && !newMatch) return true;
+        const prior = readSavedGame();
+        const raw = JSON.stringify(snapshot);
+        localStorage.setItem(GAME_KEY, raw);
+        lastCommittedSave = signature;
+        try {
+          // A new match must not restore a previous match's backup.
+          if (newMatch) localStorage.removeItem(GAME_BACKUP_KEY);
+          localStorage.setItem(GAME_BACKUP_KEY, newMatch ? raw : (prior?.raw || raw));
+        } catch (err) { console.warn('Could not refresh game backup:', err); }
+        storageWarnings.delete('game');
+        return true;
+      } catch (err) { reportStorageFailure('game', err); return false; }
     }
 
     function scheduleSaveGameProgress(delay = 140) {
@@ -4716,15 +5041,23 @@
       }, delay);
     }
 
+    function hasSavedDifficultyPreference() {
+      try { return Object.prototype.hasOwnProperty.call(difficultyDescriptions, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')?.difficulty); }
+      catch (err) { return false; }
+    }
+
     function restoreGameProgress() {
       try {
-        const saved = JSON.parse(localStorage.getItem(GAME_KEY) || 'null');
-        if (!saved || saved.schema !== 1 || !Array.isArray(saved.players) || !saved.players.length || !saved.cardsById) return false;
+        const entry = readSavedGame();
+        if (!entry) return false;
+        const { saved, recovered } = entry;
+        lastCommittedSave = null;
+        if (recovered) toast('Recovered your previous saved game.');
         const playerCount = Math.max(1, Math.min(5, saved.players.length));
-        const aiCount = Math.max(0, Math.min(4, Number(saved.aiCount ?? playerCount - 1) || 0));
+        const aiCount = playerCount - 1;
         state.aiCount = aiCount;
         if (el.aiCount) el.aiCount.value = String(aiCount);
-        if (saved.difficulty && difficultyDescriptions[saved.difficulty]) {
+        if (saved.difficulty && difficultyDescriptions[saved.difficulty] && !hasSavedDifficultyPreference()) {
           state.difficulty = saved.difficulty;
           if (el.difficultySelect) el.difficultySelect.value = saved.difficulty;
         }
@@ -4786,10 +5119,12 @@
         const key = btn.dataset.toggle;
         if (key && Object.prototype.hasOwnProperty.call(state.toggles, key)) {
           btn.classList.toggle('on', !!state.toggles[key]);
-          if (key === 'liveExpertHint') btn.setAttribute('aria-checked', String(!!state.toggles[key]));
+          btn.setAttribute('role', 'switch');
+          btn.setAttribute('aria-checked', String(!!state.toggles[key]));
         }
       });
       document.body.classList.toggle('hide-suits', !state.toggles.showSuits);
+      document.getElementById('guidanceOptions').hidden = !state.toggles.beginnerGuidance;
     }
 
     function rankLabel(value) {
@@ -4925,7 +5260,7 @@
       showAction(`Round ${game.roundNumber}: ${startsPhrase(game.players[game.turn])}`);
       updateStatusText(`Round ${game.roundNumber} dealt.`);
       renderAll();
-      saveGameProgress();
+      saveGameProgress({ checkpoint: true, newMatch: newMatch || rosterChanged });
       if (currentPlayer()?.isHuman) scheduleYourTurnAnimation(520);
       scheduleAiIfNeeded(650);
     }
@@ -5020,7 +5355,8 @@
       return true;
     }
 
-    function showAction(msg) {
+    function showAction(msg, explanation = '') {
+      lastGuideEvent = explanation;
       if (!el.pileAction) return;
       el.pileAction.textContent = msg || 'Ready';
       el.pileAction.classList.remove('flash');
@@ -5042,7 +5378,7 @@
         .filter(node => node.dataset.cardId === cardId && !node.classList.contains('motionSprite'));
     }
 
-    function hideCardSources(cardIds, options = {}) {
+    function hideCardSources(cardIds, options = {}, view = null) {
       const nodes = [];
       const motionHoldStacks = new Set();
       const underlayHoldStacks = new Set();
@@ -5051,7 +5387,7 @@
       const skipTableDown = !!options.skipTableDown;
       const keepTableUnderlay = !!options.keepTableUnderlay;
       [...new Set(cardIds.filter(Boolean))].forEach(id => {
-        findCardElements(id).forEach(node => {
+        (view ? view.findAll(id) : findCardElements(id)).forEach(node => {
           const isTableUp = node.dataset.zone === 'table-up';
           const isTableDown = node.dataset.zone === 'table-down';
           const isTableCard = isTableUp || isTableDown;
@@ -5136,8 +5472,8 @@
       });
     }
 
-    function buildMotionSprite(cardId, sourceRect) {
-      const card = game.cardsById[cardId];
+    function buildMotionSprite(cardId, sourceRect, view = null) {
+      const card = view ? view.cards[cardId] : game.cardsById[cardId];
       if (!card) return null;
       const sprite = createCard(card, { owner: 'motion', zone: 'motion' });
       sprite.disabled = true;
@@ -5152,9 +5488,9 @@
       return sprite;
     }
 
-    function attachMotionSprite(sprite) {
+    function attachMotionSprite(sprite, view = null) {
       if (!sprite) return null;
-      document.body.appendChild(sprite);
+      (view ? view.layer : document.body).appendChild(sprite);
       // Force the browser to commit the sprite's starting box before any Web Animation starts.
       // This prevents the occasional first-frame skip where a card appears to teleport.
       sprite.getBoundingClientRect();
@@ -5202,37 +5538,39 @@
     }
 
 
-    async function animateCardsToFinalLive(cardIds, playerId, sourceRects = null, renderFirst = true) {
+    async function animateCardsToFinalLive(cardIds, playerId, sourceRects = null, renderFirst = true, view = null) {
       const ids = [...new Set((cardIds || []).filter(Boolean))];
       if (!ids.length) {
-        if (renderFirst) renderAll();
+        if (renderFirst) (view ? view.render() : renderAll());
         return;
       }
-      if (!animationsEnabled()) {
-        if (renderFirst) renderAll();
+      if (!(view ? view.enabled : animationsEnabled())) {
+        if (renderFirst) (view ? view.render() : renderAll());
         return;
       }
 
       const sources = sourceRects || captureMoveSources(ids, playerId);
-      const releaseSources = hideCardSources(ids);
+      const releaseSources = hideCardSources(ids, {}, view);
       const targetNodes = [];
       const sprites = [];
 
       try {
-        if (renderFirst) renderAll();
-        layoutAll();
+        if (renderFirst) (view ? view.render() : renderAll());
+        // Practice targets are known immediately; keep them hidden before the first paint.
+        if (view) ids.forEach(id => { const node = view.find(id); if (node) { node.classList.add('clearSourceHidden'); targetNodes.push(node); } });
+        if (!view) layoutAll();
         await new Promise(resolve => requestAnimationFrame(resolve));
-        layoutAll();
+        if (!view) layoutAll();
 
         const targets = ids.map((id, i) => {
-          const node = document.querySelector(`[data-card-id="${id}"][data-zone="pile-current"]`) || findCardElement(id);
+          const node = view ? view.find(id) : (document.querySelector(`[data-card-id="${id}"][data-zone="pile-current"]`) || findCardElement(id));
           if (node && node.getClientRects().length) {
             node.classList.add('clearSourceHidden');
-            targetNodes.push(node);
+            if (!targetNodes.includes(node)) targetNodes.push(node);
             const r = node.getBoundingClientRect();
             return { left: r.left, top: r.top, width: r.width, height: r.height };
           }
-          const fallback = livePileTargetRect();
+          const fallback = (view ? view.liveRect() : livePileTargetRect());
           return {
             left: fallback.left + (i - (ids.length - 1) / 2) * 8,
             top: fallback.top + (i % 2 ? 3 : -3),
@@ -5244,12 +5582,12 @@
         const animations = ids.map((id, i) => {
           const src = sources[i] || { id, ...playerSourceRect(playerId) };
           const target = targets[i];
-          const sprite = buildMotionSprite(id, src);
+          const sprite = buildMotionSprite(id, src, view);
           if (!sprite) return Promise.resolve();
           sprites.push(sprite);
           sprite.style.zIndex = '18';
           sprite.style.filter = 'none';
-          attachMotionSprite(sprite);
+          attachMotionSprite(sprite, view);
 
           return animateArchiveSpriteToTarget(sprite, src, target, {
             delay: Math.min(48, i * 14),
@@ -5479,9 +5817,9 @@
       }
     }
 
-    function flashBadgeText(label, className, duration = 900, topFactor = 0.24) {
-      if (!animationsEnabled()) return Promise.resolve();
-      const anchor = el.pileCurrentCard && el.pileCurrentCard.getBoundingClientRect().width
+    function flashBadgeText(label, className, duration = 900, topFactor = 0.24, view = null) {
+      if (!(view ? view.enabled : animationsEnabled())) return Promise.resolve();
+      const anchor = view ? view.liveRect() : el.pileCurrentCard && el.pileCurrentCard.getBoundingClientRect().width
         ? el.pileCurrentCard.getBoundingClientRect()
         : el.pilePanel.getBoundingClientRect();
       const badge = document.createElement('div');
@@ -5489,7 +5827,7 @@
       badge.textContent = label;
       badge.style.left = `${anchor.left + anchor.width / 2}px`;
       badge.style.top = `${anchor.top + anchor.height * topFactor}px`;
-      document.body.appendChild(badge);
+      (view ? view.layer : document.body).appendChild(badge);
       const anim = badge.animate([
         { transform: 'translate(-50%, -50%) scale(.58) rotate(-7deg)', opacity: 0, filter: 'brightness(.9)' },
         { transform: 'translate(-50%, -50%) scale(1.16) rotate(2deg)', opacity: 1, filter: 'brightness(1.25)', offset: .18 },
@@ -5500,23 +5838,23 @@
       return anim.finished.catch(() => {});
     }
 
-    function flashOverplayText() {
-      return flashBadgeText('OVERPLAY!', 'overplayBurst', 2700, 0.24);
+    function flashOverplayText(view = null) {
+      return flashBadgeText('OVERPLAY!', 'overplayBurst', 2700, 0.24, view);
     }
 
-    function flashClearText() {
-      return flashBadgeText('CLEAR!', 'clearBurst', 1350, 0.24);
+    function flashClearText(view = null) {
+      return flashBadgeText('CLEAR!', 'clearBurst', 1350, 0.24, view);
     }
 
-    function flashTenText() {
-      if (!animationsEnabled()) return Promise.resolve();
-      const anchor = livePileTargetRect();
+    function flashTenText(view = null) {
+      if (!(view ? view.enabled : animationsEnabled())) return Promise.resolve();
+      const anchor = (view ? view.liveRect() : livePileTargetRect());
       const burst = document.createElement('div');
       burst.className = 'tenBurst';
       burst.innerHTML = `<span class="tenMain">10</span>`;
       burst.style.left = `${anchor.left + anchor.width / 2}px`;
       burst.style.top = `${anchor.top + anchor.height * 0.50}px`;
-      document.body.appendChild(burst);
+      (view ? view.layer : document.body).appendChild(burst);
       const anim = burst.animate([
         { transform: 'translate(-50%, -50%) scale(.55)', opacity: 0, filter: 'brightness(1)' },
         { transform: 'translate(-50%, -50%) scale(1.30)', opacity: 1, filter: 'brightness(1.80)', offset: .16 },
@@ -5529,29 +5867,30 @@
       return anim.finished.catch(() => {});
     }
 
-    async function animateOverplayToPile(cardIds, playerId, sourceRects = null, options = {}) {
-      if (!animationsEnabled() || !cardIds.length) return null;
+    async function animateOverplayToPile(cardIds, playerId, sourceRects = null, options = {}, view = null) {
+      if (!(view ? view.enabled : animationsEnabled()) || !cardIds.length) return null;
+      const pileSlot = view ? view.pileSlot() : el.pileCurrentCard;
       const keepSourcesHidden = !!options.keepSourcesHidden;
-      const badgePromise = flashOverplayText();
-      pulsePileOverplayWarning();
-      if (el.pileCurrentCard) el.pileCurrentCard.classList.add('overplayShrink');
+      const badgePromise = flashOverplayText(view);
+      pulsePileOverplayWarning(view);
+      if (pileSlot) pileSlot.classList.add('overplayShrink');
 
-      const targetRect = livePileTargetRect();
+      const targetRect = (view ? view.liveRect() : livePileTargetRect());
       const targetX = targetRect.left + targetRect.width / 2;
       const targetY = targetRect.top + targetRect.height / 2;
       const sources = sourceRects || captureMoveSources(cardIds, playerId);
       // Hide the actual played table card so the sprite visibly moves, but keep
       // whatever is underneath that stack visible instead of collapsing the slot.
-      const releaseSources = hideCardSources(cardIds, { keepTableUnderlay: true });
+      const releaseSources = hideCardSources(cardIds, { keepTableUnderlay: true }, view);
       const animations = [];
 
       try {
         cardIds.forEach((id, i) => {
           const src = sources[i] || { id, ...playerSourceRect(playerId) };
-          const sprite = buildMotionSprite(id, src);
+          const sprite = buildMotionSprite(id, src, view);
           if (!sprite) return;
           sprite.style.zIndex = '18';
-          attachMotionSprite(sprite);
+          attachMotionSprite(sprite, view);
 
           const destX = targetX + (i - (cardIds.length - 1) / 2) * 8;
           const destY = targetY + (i % 2 ? 4 : -4);
@@ -5578,7 +5917,7 @@
         void badgePromise;
       } finally {
         if (!keepSourcesHidden) releaseSources();
-        if (el.pileCurrentCard) el.pileCurrentCard.classList.remove('overplayShrink');
+        if (pileSlot) pileSlot.classList.remove('overplayShrink');
       }
       return keepSourcesHidden ? releaseSources : null;
     }
@@ -5662,7 +6001,7 @@
       burst.className = 'pickupCountBurst pillMorph';
       burst.style.webkitFontSmoothing = 'antialiased';
       burst.style.textRendering = 'geometricPrecision';
-      burst.textContent = `H: ${oldCount}`;
+      burst.textContent = `${oldCount} hand`;
       burst.style.left = `${startCenterX}px`;
       burst.style.top = `${startCenterY}px`;
       burst.style.width = `${Math.max(1, pillRect.width)}px`;
@@ -5705,13 +6044,13 @@
           const maxSteps = Math.min(24, newCount - oldCount);
           const stepDelay = Math.max(22, Math.min(58, 720 / Math.max(1, maxSteps)));
           for (let value = oldCount + 1; value <= newCount; value++) {
-            pill.textContent = `H: ${value}`;
-            burst.textContent = `H: ${value}`;
+            pill.textContent = `${value} hand`;
+            burst.textContent = `${value} hand`;
             await sleep(stepDelay);
           }
         } else {
-          pill.textContent = `H: ${newCount}`;
-          burst.textContent = `H: ${newCount}`;
+          pill.textContent = `${newCount} hand`;
+          burst.textContent = `${newCount} hand`;
         }
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const finalPillRect = pill.getBoundingClientRect();
@@ -5731,7 +6070,7 @@
         burst.style.letterSpacing = finalPillStyle.letterSpacing;
         burst.style.padding = finalPillStyle.padding;
         burst.style.borderRadius = finalPillStyle.borderRadius;
-        burst.textContent = `H: ${newCount}`;
+        burst.textContent = `${newCount} hand`;
         
 
         const pulse = burst.animate([
@@ -5985,9 +6324,15 @@
         };
       };
 
+      await animatePickupLanding(incomingIds, oldHandRects, sources, targetFor, humanHandNodeForId, () => {
+        revealHumanPickupPreviewCards(); updateVisiblePointBadge(finalHandIds);
+      });
+    }
+
+    async function animatePickupLanding(incomingIds, oldHandRects, sources, targetFor, findHand, reveal, view = null) {
       const reflowAnimations = [];
       oldHandRects.forEach((oldRect, id) => {
-        const node = humanHandNodeForId(id);
+        const node = findHand(id);
         if (!node || !node.getClientRects().length) return;
         const now = node.getBoundingClientRect();
         const dx = oldRect.left - now.left;
@@ -6008,13 +6353,13 @@
       const sprites = [];
       try {
         const cardAnimations = incomingIds.map((id, i) => {
-          const src = sources.get(id) || { id, ...pileCenterRectForCard(i) };
+          const src = sources.get(id) || { id, ...(view ? view.liveRect() : pileCenterRectForCard(i)) };
           const target = targetFor(id, i);
-          const sprite = buildMotionSprite(id, src);
+          const sprite = buildMotionSprite(id, src, view);
           if (!sprite) return Promise.resolve();
           sprite.style.zIndex = '44';
           sprite.style.filter = 'none';
-          attachMotionSprite(sprite);
+          attachMotionSprite(sprite, view);
           sprites.push(sprite);
           return animateArchiveSpriteToTarget(sprite, src, target, {
             delay: Math.min(45, i * 7),
@@ -6025,13 +6370,11 @@
         });
 
         await Promise.all([...cardAnimations, ...reflowAnimations]);
-        revealHumanPickupPreviewCards();
-        updateVisiblePointBadge(finalHandIds);
+        reveal();
         await new Promise(resolve => requestAnimationFrame(resolve));
       } finally {
         sprites.forEach(sprite => { if (sprite) sprite.remove(); });
-        revealHumanPickupPreviewCards();
-        updateVisiblePointBadge(finalHandIds);
+        reveal();
         // The preview remains visible until the caller mutates state and renderAll()
         // replaces it with the real hand, eliminating the delayed blank gap.
       }
@@ -6107,13 +6450,13 @@
       }
     }
 
-    function makeClearSpark(x, y, index) {
+    function makeClearSpark(x, y, index, view = null) {
       const spark = document.createElement('div');
       spark.className = 'clearSpark';
       spark.style.left = `${x}px`;
       spark.style.top = `${y}px`;
       spark.style.opacity = '1';
-      document.body.appendChild(spark);
+      (view ? view.layer : document.body).appendChild(spark);
       const angle = (index * 57) % 360;
       const dist = 35 + (index % 5) * 11;
       const tx = Math.cos(angle * Math.PI / 180) * dist;
@@ -6127,14 +6470,14 @@
       return anim.finished.catch(() => {});
     }
 
-    function makeClearParticle(x, y, index, mode = 'Dissolve', color = null) {
+    function makeClearParticle(x, y, index, mode = 'Dissolve', color = null, view = null) {
       const dot = document.createElement('div');
       dot.className = 'clearParticle';
       dot.style.left = `${x}px`;
       dot.style.top = `${y}px`;
       dot.style.opacity = '1';
       if (color) dot.style.background = color;
-      document.body.appendChild(dot);
+      (view ? view.layer : document.body).appendChild(dot);
       const angle = mode === 'Snap'
         ? (-35 + (index % 8) * 10 + Math.random() * 12)
         : (index * 49 + Math.random() * 18);
@@ -6158,18 +6501,18 @@
       return (card.suit === '♥' || card.suit === '♦') ? 'rgba(255,105,105,.95)' : 'rgba(235,242,245,.95)';
     }
 
-    async function animatePileClear(snapshotIds = []) {
-      if (!animationsEnabled()) return;
+    async function animatePileClear(snapshotIds = [], view = null) {
+      if (!(view ? view.enabled : animationsEnabled())) return;
       const mode = el.clearAnimation ? el.clearAnimation.value : 'Explode';
       if (mode === 'None') return;
       const ids = snapshotIds.length ? snapshotIds : game.pile.slice();
       if (!ids.length) return;
 
-      const panelRect = el.pilePanel.getBoundingClientRect();
-      const liveRect = livePileTargetRect();
+      const panelRect = (view ? view.pilePanel() : el.pilePanel).getBoundingClientRect();
+      const liveRect = (view ? view.liveRect() : livePileTargetRect());
       const clearOriginX = liveRect.left + liveRect.width / 2;
       const clearOriginY = liveRect.top + liveRect.height / 2;
-      const nodes = ids.map(id => findCardElement(id));
+      const nodes = ids.map(id => view ? view.find(id) : findCardElement(id));
       const rects = ids.map((id, i) => {
         const node = nodes[i];
         if (node && node.getClientRects().length) {
@@ -6192,11 +6535,11 @@
       try {
         ids.forEach((id, i) => {
           const rect = rects[i];
-          const card = game.cardsById[id];
-          const sprite = buildMotionSprite(id, { id, left: rect.left, top: rect.top, width: rect.width, height: rect.height });
+          const card = view ? view.cards[id] : game.cardsById[id];
+          const sprite = buildMotionSprite(id, { id, left: rect.left, top: rect.top, width: rect.width, height: rect.height }, view);
           if (!sprite) return;
           sprite.style.zIndex = String(18);
-          attachMotionSprite(sprite);
+          attachMotionSprite(sprite, view);
 
           const centerX = rect.left + rect.width / 2;
           const centerY = rect.top + rect.height / 2;
@@ -6239,7 +6582,7 @@
                 rect.top + rect.height * (0.20 + Math.random() * .60),
                 i * 7 + p,
                 'Dissolve',
-                color
+                color, view
               ));
             }
             keyframes = [
@@ -6264,7 +6607,7 @@
                 rect.top + rect.height * (0.08 + Math.random() * .84),
                 i * 11 + p,
                 'Snap',
-                color
+                color, view
               ));
             }
             keyframes = [
@@ -6290,7 +6633,7 @@
 
         if (mode === 'Explode') {
           for (let i = 0; i < Math.min(24, ids.length + 10); i++) {
-            animations.push(makeClearSpark(clearOriginX, clearOriginY, i));
+            animations.push(makeClearSpark(clearOriginX, clearOriginY, i, view));
           }
         }
 
@@ -6443,7 +6786,9 @@
       btn.dataset.stackIndex = stackIndex;
       btn.dataset.index = index;
       btn.dataset.face = 'up';
-      btn.setAttribute('aria-label', `${cardLabel(card)} card ID ${card.id}`);
+      const pickupRisk = guidanceOn('overplayWarnings') && playable && !game.uiLock && (zone === 'hand' || zone === 'table-up') && game.currentValue !== null && card.rank !== '10' && RVAL[card.rank] > game.currentValue;
+      if (pickupRisk) btn.classList.add('pickupWarning');
+      btn.setAttribute('aria-label', `${cardLabel(card)} card${zone === 'hand' ? ', in hand' : zone === 'table-up' ? ', on table' : ''}${pickupRisk ? ', playing this takes the pile' : ''}`);
       btn.innerHTML = `<span class="cornerIndex"><span class="cornerRank">${card.rank}</span><span class="miniSuit">${card.suit}</span></span><span class="cardCenter"><span class="mainRank">${card.rank}</span></span><span class="suitLine">${card.suit}</span>`;
       if (onClick) btn.addEventListener('click', onClick);
       else btn.disabled = true;
@@ -6513,12 +6858,13 @@
       });
     }
 
-    function pulsePileOverplayWarning() {
-      if (!animationsEnabled() || !el.pilePanel) return;
-      el.pilePanel.classList.remove('overplayImpact');
-      void el.pilePanel.offsetWidth;
-      el.pilePanel.classList.add('overplayImpact');
-      setTimeout(() => el.pilePanel && el.pilePanel.classList.remove('overplayImpact'), 620);
+    function pulsePileOverplayWarning(view = null) {
+      const panel = view ? view.pilePanel() : el.pilePanel;
+      if (!(view ? view.enabled : animationsEnabled()) || !panel) return;
+      panel.classList.remove('overplayImpact');
+      void panel.offsetWidth;
+      panel.classList.add('overplayImpact');
+      setTimeout(() => panel && panel.classList.remove('overplayImpact'), 620);
     }
 
     function animateTenClearPullIn() {
@@ -6529,19 +6875,19 @@
       // Removed.
     }
 
-    function animateBlindFlipCard(playerId, stackIndex, cardId, card, sourceRects = null) {
-      if (!animationsEnabled() || !card) return Promise.resolve();
+    function animateBlindFlipCard(playerId, stackIndex, cardId, card, sourceRects = null, view = null) {
+      if (!(view ? view.enabled : animationsEnabled()) || !card) return Promise.resolve();
       const src = (sourceRects && sourceRects[0]) || playerSourceRect(playerId);
       if (!src) return Promise.resolve();
 
       // The card being flipped is the moving sprite now, so hide the real table/back card
       // underneath it immediately and leave it hidden until the next render replaces the board.
-      const releaseSourceHold = hideCardSources([cardId], { keepTableUnderlay: false });
+      const releaseSourceHold = hideCardSources([cardId], { keepTableUnderlay: false }, view);
 
       return new Promise(resolve => {
         const startCenterX = src.left + src.width / 2;
         const startCenterY = src.top + src.height / 2;
-        const targetRect = livePileTargetRect();
+        const targetRect = (view ? view.liveRect() : livePileTargetRect());
         const targetCenterX = targetRect.left + targetRect.width / 2;
         const targetCenterY = targetRect.top + targetRect.height / 2;
 
@@ -6562,8 +6908,8 @@
         face.style.visibility = 'hidden';
         wrap.appendChild(back);
         wrap.appendChild(face);
-        document.body.appendChild(wrap);
-        requestAnimationFrame(() => layoutAll());
+        (view ? view.layer : document.body).appendChild(wrap);
+        if (!view) requestAnimationFrame(() => layoutAll());
 
         const setBox = (cx, cy, w, h, rotateY = 0, rot = 0) => {
           wrap.style.left = `${cx - w / 2}px`;
@@ -6684,9 +7030,9 @@
         const totalRemaining = remainingCount(player);
         const previousCount = state._lastOpponentCardTotals?.[player.id];
         const showLastCardBadge = previousCount != null && previousCount > 1 && totalRemaining === 1;
-        panel.className = `opponent ${i % 2 === 0 ? 'left' : 'right'}`;
+        panel.className = `opponent ${i % 2 === 0 ? 'left' : 'right'}${isTurn ? ' isCurrent' : ''}`;
         panel.dataset.playerId = player.id;
-        panel.innerHTML = `<div class="oppName"><span class="oppNameText">${escapeHtml(player.name)}</span><span class="handPill">H: ${handCount}</span></div>${showLastCardBadge ? '<span class="lastCardWarning">LAST CARD</span>' : ''}<div class="oppStacks"></div>`;
+        panel.innerHTML = `<div class="oppName"><span class="oppNameText">${escapeHtml(player.name)}</span><span class="handPill" title="Cards in hand" aria-label="${handCount} cards in hand">${handCount} hand</span><span class="oppTotal${totalRemaining === 1 ? ' last' : ''}" title="Total cards remaining" aria-label="${totalRemaining} cards remaining">${totalRemaining === 1 ? 'Last card' : `${totalRemaining} total`}</span>${isTurn ? '<span class="oppTurn" role="img" aria-label="Current turn" title="Current turn"></span>' : ''}</div>${showLastCardBadge ? '<span class="lastCardWarning">LAST CARD</span>' : ''}<div class="oppStacks"></div>`;
         applyTurnFrame(panel, isTurn);
         panel.addEventListener('click', () => animateOpponentHandBadgeFocus(player.id));
         const stacks = panel.querySelector('.oppStacks');
@@ -6757,6 +7103,7 @@
       updateVisiblePointBadge();
       el.handGrid.innerHTML = '';
       const humanTurn = game.roundActive && game.turn === 0;
+      el.handPanel.classList.toggle('yourTurn', humanTurn);
       el.handPanel.classList.remove('turnGlow');
       applyTurnFrame(el.handPanel, humanTurn);
       if (!human) {
@@ -6854,9 +7201,20 @@
         });
         el.pileCurrentCard.appendChild(liveStack);
       }
-      const active = game.currentValue ? `${rankLabel(game.currentValue)} × ${game.currentCount}` : 'Fresh';
-      const turn = game.roundActive ? game.players[game.turn]?.name : 'Round over';
-      el.pileDensityBadge.textContent = `${active} · ${game.pile.length} pile · ${turn}`;
+      const count = game.pile.length;
+      const turn = game.roundActive ? game.players[game.turn] : null;
+      const turnText = turn ? (turn.isHuman ? 'Your turn' : `${turn.name}’s turn`) : 'Round over';
+      el.pileDensityBadge.textContent = count ? `${count} in pile` : 'Empty pile';
+      const guide = document.getElementById('pileGuide');
+      const guidance = guidanceOn('contextualGuide') && game.roundActive && turn?.isHuman;
+      const instruction = !game.currentValue ? 'Empty pile — play any card' : game.currentCount === 3 ? `One more ${rankLabel(game.currentValue)} clears the pile` : `Play ${rankLabel(game.currentValue)} or lower, or a 10`;
+      const explanation = guidanceOn('eventGuide') && game.roundActive ? lastGuideEvent : '';
+      guide.textContent = [explanation, guidance ? instruction : ''].filter(Boolean).join(' · ');
+      guide.hidden = !guide.textContent;
+      el.pilePanel.classList.toggle('withGuidance', !guide.hidden);
+      guide.title = turnText;
+      el.quickLogBtn?.setAttribute('aria-pressed', String(!!state.toggles.pileInlineLog));
+      el.quickScoresBtn?.setAttribute('aria-pressed', String(!!state.toggles.pileInlineScores));
     }
 
 
@@ -6872,15 +7230,24 @@
 
     function hasContinuableGameProgress() {
       try {
-        const saved = JSON.parse(localStorage.getItem(GAME_KEY) || 'null');
-        return !!(saved && saved.schema === 1 && Array.isArray(saved.players) && saved.players.length && saved.cardsById && !saved.matchOver);
+        const saved = readSavedGame()?.saved;
+        return !!saved && !saved.matchOver;
       } catch (err) {
         return false;
       }
     }
 
     function refreshSplashHome() {
-      if (el.splashContinueBtn) el.splashContinueBtn.classList.toggle('hidden', !hasContinuableGameProgress());
+      if (el.splashContinueBtn) {
+        const saved = readSavedGame()?.saved;
+        const available = !!saved && !saved.matchOver;
+        el.splashContinueBtn.classList.toggle('hidden', !available);
+        if (available) {
+          const round = Math.max(1, Number(saved.roundNumber) || 1);
+          const opponents = Math.max(1, saved.players.length - 1);
+          el.splashContinueBtn.querySelector('small').textContent = `Round ${round} · ${opponents} opponent${opponents === 1 ? '' : 's'}`;
+        }
+      }
       if (el.splashAiCount) el.splashAiCount.value = String(validAiCount(state.aiCount));
       renderDifficultyDescriptions();
     }
@@ -7106,7 +7473,7 @@
         const stacks = panel.querySelector('.oppStacks');
         if (!stacks) return;
         const rect = stacks.getBoundingClientRect();
-        const w = fitSize({ width: rect.width, height: rect.height, cols: 4, rows: 1, gap: 2, min: 20 });
+        const w = fitSize({ width: rect.width, height: rect.height - 8, cols: 4, rows: 1, gap: 2, min: 16 });
         const h = w * CARD_RATIO;
         const peek = Math.max(5, Math.min(9, w * 0.21));
         stacks.querySelectorAll('.stack').forEach(stack => {
@@ -7126,7 +7493,7 @@
       const centeredLive = true;
       const rect = el.pilePanel.getBoundingClientRect();
       const innerW = rect.width - 8;
-      const innerH = rect.height - 8;
+      const innerH = Math.max(18, el.pileLayout.getBoundingClientRect().height - 4);
       const liveBaseMaxW = pileCount <= 3 ? 62 : pileCount <= 6 ? 68 : pileCount <= 12 ? 74 : 82;
       const liveColEstimate = liveBaseMaxW + Math.max(0, liveCount - 1) * 14 + 10;
       const liveCol = Math.min(centeredLive ? 122 : 136, Math.max(liveColEstimate, innerW * 0.24));
@@ -7172,7 +7539,7 @@
         el.pileGrid.style.setProperty('--pile-card-h', `${archiveH}px`);
       }
 
-      const liveCardW = fitSize({ width: Math.max(40, liveCol - Math.max(0, liveCount - 1) * 14), height: innerH, cols: 1, rows: 1, gap: 3, min: 26, max: liveBaseMaxW });
+      const liveCardW = fitSize({ width: Math.max(40, liveCol - Math.max(0, liveCount - 1) * 14), height: Math.max(18, innerH - 16), cols: 1, rows: 1, gap: 3, min: 12, max: liveBaseMaxW });
       const liveStep = liveCount > 1 ? Math.max(10, Math.min(16, liveCardW * 0.20)) : 0;
       const currentW = Math.min(liveBaseMaxW, liveCardW);
       const currentH = currentW * CARD_RATIO;
@@ -7186,7 +7553,7 @@
 
     function layoutMyTable() {
       const rect = el.myTableGrid.getBoundingClientRect();
-      const w = fitSize({ width: rect.width - 6, height: rect.height - 4, cols: 4, rows: 1, gap: 3, min: 24 });
+      const w = fitSize({ width: rect.width - 6, height: rect.height - 12, cols: 4, rows: 1, gap: 3, min: 18 });
       const h = w * CARD_RATIO;
       const peek = Math.max(7, Math.min(12, w * 0.20));
       el.myTableGrid.style.setProperty('--table-card-w', `${w}px`);
@@ -7336,15 +7703,32 @@
     }
 
 
-    function totalRemainingPoints(sim, playerId) {
+    // The planner knows only its own hand, public table faces and the public pile.
+    // Unknown cards are estimated from the remaining rank distribution, not their IDs.
+    function estimateRemainingPoints(sim, observerId, playerId, unknownMean) {
       const player = sim.players[playerId];
       if (!player) return 0;
-      const ids = player.hand.slice();
-      player.stacks.forEach(stack => {
-        if (stack.up) ids.push(stack.up);
-        if (stack.down) ids.push(stack.down);
-      });
-      return ids.reduce((sum, id) => sum + cardPoints(id, sim), 0);
+      let points = 0;
+      let unknown = playerId === observerId ? 0 : player.hand.length;
+      if (playerId === observerId) points += player.hand.reduce((sum, id) => sum + cardPoints(id, sim), 0);
+      for (const stack of player.stacks) {
+        if (stack.up) points += cardPoints(stack.up, sim);
+        if (stack.down) unknown++;
+      }
+      return Math.round(points + unknown * unknownMean);
+    }
+
+    function unknownCardMean(sim, observerId) {
+      const decks = Math.max(1, Math.ceil(sim.players.length * 19 / 52));
+      const remaining = Object.fromEntries(RANKS.map(rank => [rank, decks * 4]));
+      const known = new Set([...sim.pile, ...sim.players[observerId].hand]);
+      for (const player of sim.players) for (const stack of player.stacks) if (stack.up) known.add(stack.up);
+      for (const id of known) {
+        const rank = sim.cardsById[id]?.rank;
+        if (rank in remaining) remaining[rank] = Math.max(0, remaining[rank] - 1);
+      }
+      const count = RANKS.reduce((sum, rank) => sum + remaining[rank], 0);
+      return count ? RANKS.reduce((sum, rank) => sum + remaining[rank] * scoringValue(rank), 0) / count : 105 / 13;
     }
 
     function nextPlayerId(sim, playerId) {
@@ -7354,8 +7738,9 @@
     function matchScoreContext(sim, playerId, targetId) {
       const player = sim.players[playerId];
       const target = sim.players[targetId];
-      const playerRoundPoints = totalRemainingPoints(sim, playerId);
-      const targetRoundPoints = totalRemainingPoints(sim, targetId);
+      const unknownMean = unknownCardMean(sim, playerId);
+      const playerRoundPoints = estimateRemainingPoints(sim, playerId, playerId, unknownMean);
+      const targetRoundPoints = estimateRemainingPoints(sim, playerId, targetId, unknownMean);
       const playerProjected = (player?.score || 0) + playerRoundPoints;
       const targetProjected = (target?.score || 0) + targetRoundPoints;
       const currentLeaderScore = Math.min(...sim.players.map(p => p.score || 0));
@@ -7387,7 +7772,7 @@
         playerRoundPoints: ctx.playerRoundPoints,
         targetRoundPoints: ctx.targetRoundPoints,
         scoreGap,
-        reason: `${target.name} is one card from going out and ${sim.players[playerId]?.name || 'this player'} would be holding ${ctx.playerRoundPoints} point${ctx.playerRoundPoints === 1 ? '' : 's'}.`
+        reason: `${target.name} is one card from going out and ${sim.players[playerId]?.name || 'this player'} is estimated to be holding ${ctx.playerRoundPoints} point${ctx.playerRoundPoints === 1 ? '' : 's'}.`
       };
     }
 
@@ -7816,6 +8201,7 @@
           if (game.roundActive && currentPlayer()?.isHuman && ai.id < state.aiCount) {
             console.warn('AI turn progression recovered from premature human turn after', ai.name);
             game.turn = ai.id + 1;
+            saveGameProgress({ checkpoint: true });
             renderAll();
           }
           if (!game.roundActive || currentPlayer()?.isHuman) break;
@@ -8028,6 +8414,13 @@
     }
 
     function closeChoice() {
+      if (requiredBlindChoice) return;
+      if (el.choiceModal.dataset.pickupConfirm) {
+        delete el.choiceModal.dataset.pickupConfirm;
+        state.selectedCardId = null;
+        document.querySelectorAll('.card.selected').forEach(card => card.classList.remove('selected'));
+      }
+      document.getElementById('choiceClose').hidden = false;
       el.choiceModal.classList.remove('open');
       el.choiceModal.classList.remove('blindRevealModal');
       if (el.choiceActions) el.choiceActions.classList.remove('numberOnly');
@@ -8053,10 +8446,22 @@
       return normalized;
     }
 
-    async function executeHumanVisible(cardIds) {
+    async function executeHumanVisible(cardIds, confirmedPickup = false) {
       if (!game.roundActive || game.uiLock || game.turn !== 0) return;
       cardIds = normalizePlayableVisibleCardIds(0, cardIds);
       if (!cardIds.length) return;
+      const rank = game.cardsById[cardIds[0]]?.rank;
+      if (!confirmedPickup && guidanceOn('confirmOverplays') && game.currentValue !== null && rank !== '10' && RVAL[rank] > game.currentValue) {
+        el.choiceModal.dataset.pickupConfirm = 'true';
+        el.choiceTitle.textContent = 'Pick up the pile?';
+        el.choiceBody.textContent = `Playing ${cardIds.length === 1 ? 'this card' : 'these cards'} will make you take all ${game.pile.length} cards in the pile. You will play again afterward.`;
+        el.choiceActions.innerHTML = '';
+        el.choiceActions.classList.remove('numberOnly');
+        el.choiceActions.appendChild(actionButton('Cancel', () => { closeChoice(); state.selectedCardId = null; renderAll(); }));
+        el.choiceActions.appendChild(actionButton('Play anyway', () => { closeChoice(); executeHumanVisible(cardIds, true); }, 'primaryChoice'));
+        el.choiceModal.classList.add('open');
+        return;
+      }
       beginHumanMoveQueueIfUseful(cardIds);
       game.uiLock = true;
       renderAll();
@@ -8095,7 +8500,7 @@
         showAction(`${playerDoes(player, 'overplay', 'overplays')} ${move.count}× ${rank} — pickup`);
         try {
           releaseOverplaySources = await animateOverplayToPile(cardIds, playerId, motionSources, { keepSourcesHidden: true });
-          showAction(playerTakesPile(player));
+          showAction(playerTakesPile(player), 'Overplay: take the pile, then play again.');
           const selected = new Set(cardIds);
           const selectedFaceUpCount = player.stacks.reduce((sum, stack) => sum + ((stack.up && selected.has(stack.up)) ? 1 : 0), 0);
           const projectedPickupHandCount = player.hand.length + oldPile.length + selectedFaceUpCount;
@@ -8182,7 +8587,7 @@
       const clearSnapshot = (snapshot && snapshot.length ? snapshot.slice() : game.pile.slice());
       game.clearInProgress = true;
       try {
-        showAction(`Pile clears: ${reason}`);
+        showAction(`Pile clears: ${reason}`, 'Clear: the same player plays again.');
         addLog('Pile clears', `${reason}. ${playerContinues(player)}.`, clearSnapshot);
         const isTenClear = String(reason).includes('10');
         let textPromise = Promise.resolve();
@@ -8208,6 +8613,7 @@
 
     async function continueSamePlayer(playerId) {
       game.turn = playerId;
+      saveGameProgress({ checkpoint: true });
       renderAll();
       if (!game.players[playerId]?.isHuman) await sleep(120);
     }
@@ -8216,6 +8622,7 @@
       const base = Number.isInteger(fromPlayerId) ? fromPlayerId : game.turn;
       const previousPlayer = game.players[base];
       game.turn = (base + 1) % game.players.length;
+      saveGameProgress({ checkpoint: true });
       const nextPlayer = currentPlayer();
       const aiToHuman = !!previousPlayer && !previousPlayer.isHuman && !!nextPlayer?.isHuman;
 
@@ -8421,7 +8828,7 @@
       toast(matchOver ? `Game over!` : `${winner.name} went out!`);
       renderAll();
       renderRoundSummary(winner, summaries, matchOver);
-      saveGameProgress();
+      saveGameProgress({ checkpoint: true });
       return true;
     }
 
@@ -8459,6 +8866,8 @@
       if (state.toggles.autoPlay && !['A', '2', '10'].includes(rank)) return extraIds;
 
       const ordered = choiceOrderedIds(rank, null, extraIds);
+      requiredBlindChoice = true;
+      document.getElementById('choiceClose').hidden = true;
       return new Promise(resolve => {
         el.choiceTitle.textContent = 'Select overplay copies';
         el.choiceBody.innerHTML = `<p class="smallHelp">The flipped ${escapeHtml(rank)} counts as 1. Choose the total number of ${escapeHtml(rank)}s to overplay.</p>`;
@@ -8467,6 +8876,7 @@
         for (let total = 1; total <= ordered.length + 1; total++) {
           el.choiceActions.appendChild(actionButton(String(total), () => {
             const extras = ordered.slice(0, total - 1);
+            requiredBlindChoice = false;
             closeChoice();
             resolve(extras);
           }, 'countChoice'));
@@ -8506,7 +8916,7 @@
           renderAll();
           pulsePileOverplayWarning();
           const badgePromise = flashOverplayText();
-          showAction(playerTakesPile(player));
+          showAction(playerTakesPile(player), 'Overplay: take the pile, then play again.');
           const projectedPickupHandCount = player.hand.length + game.pile.length;
           await animatePilePickup(game.pile.slice(), playerId, {}, projectedPickupHandCount);
           // The OVERPLAY badge may linger, but it should never delay the next playable moment.
@@ -8582,22 +8992,27 @@
       }
 
       const ordered = choiceOrderedIds(rank, null, extraIds);
-      el.choiceTitle.textContent = 'Select how many to play';
-      el.choiceBody.innerHTML = `<p class="smallHelp">The flipped ${escapeHtml(rank)} counts as 1. Choose the total number of ${escapeHtml(rank)}s to play.</p>`;
-      el.choiceActions.innerHTML = '';
-      el.choiceActions.classList.add('numberOnly');
-      for (let total = 1; total <= ordered.length + 1; total++) {
-        el.choiceActions.appendChild(actionButton(String(total), async () => {
-          const extras = ordered.slice(0, total - 1);
-          closeChoice();
-          if (!extras.length) {
-            await finishAfterBlindLegal(0, { type: 'blind', playerId: 0, stackIndex, rank, cardIds: [revealedId], count: 1, points: cardPoints(revealedId) }, expertBefore, beforeSim, false);
-          } else {
-            await executeVisibleMove(0, extras, { isAi: false, expertBefore, beforeSim });
-          }
-        }, 'countChoice'));
+      requiredBlindChoice = true;
+      document.getElementById('choiceClose').hidden = true;
+      const extras = await new Promise(resolve => {
+        el.choiceTitle.textContent = 'Select how many to play';
+        el.choiceBody.innerHTML = `<p class="smallHelp">The flipped ${escapeHtml(rank)} counts as 1. Choose the total number of ${escapeHtml(rank)}s to play.</p>`;
+        el.choiceActions.innerHTML = '';
+        el.choiceActions.classList.add('numberOnly');
+        for (let total = 1; total <= ordered.length + 1; total++) {
+          el.choiceActions.appendChild(actionButton(String(total), () => {
+            requiredBlindChoice = false;
+            closeChoice();
+            resolve(ordered.slice(0, total - 1));
+          }, 'countChoice'));
+        }
+        el.choiceModal.classList.add('open');
+      });
+      if (!extras.length) {
+        await finishAfterBlindLegal(0, { type: 'blind', playerId: 0, stackIndex, rank, cardIds: [revealedId], count: 1, points: cardPoints(revealedId) }, expertBefore, beforeSim, false);
+      } else {
+        await executeVisibleMove(0, extras, { isAi: false, expertBefore, beforeSim });
       }
-      el.choiceModal.classList.add('open');
     }
 
     async function finishAfterBlindLegal(playerId, move, expertBefore, beforeSim, isAi) {
@@ -8880,11 +9295,30 @@
       el.selectedCardOutput.innerHTML = `<strong>Your last play:</strong> ${escapeHtml(cleanDisplayText(a.chosen))}<br>${escapeHtml(cleanDisplayText(a.chosenExplanation))}<br><br><strong>Expert comparison:</strong> ${escapeHtml(cleanDisplayText(a.expert))}<br>${escapeHtml(cleanDisplayText(a.expertExplanation || ''))}`;
     }
 
+    function renderStatistics() {
+      const t = game.trainer;
+      const rounds = Math.max(0, Number(t.roundsCompleted) || 0);
+      const expert = expertMatchPercent(t);
+      const values = { ...t,
+        roundWinRate: rounds ? `${Math.round((Number(t.humanOutFirst) || 0) / rounds * 100)}%` : '—',
+        expertMatchRate: expert === null ? '—' : `${expert}%`
+      };
+      document.querySelectorAll('#statsPage [data-stat]').forEach(node => {
+        const val = values[node.dataset.stat];
+        node.textContent = typeof val === 'number' ? Math.max(0, val).toLocaleString() : val ?? '—';
+      });
+      document.getElementById('statsEmpty').hidden = !!(rounds || t.turns);
+    }
+
     function showPage(pageId) {
+      const difficultyShortcut = pageId === 'playersPage';
+      if (difficultyShortcut) pageId = 'settingsPage';
       el.drawerHome.classList.remove('active');
       document.querySelectorAll('.subpage').forEach(page => page.classList.toggle('active', page.id === pageId));
       if (pageId === 'hintPage') renderTrainerReport(true);
       if (pageId === 'logPage') renderMenuLog();
+      if (pageId === 'statsPage') renderStatistics();
+      if (pageId === 'settingsPage') { syncAppearancePreview(); if (difficultyShortcut) { activateSettingsTab('gameplay'); requestAnimationFrame(() => document.getElementById('difficultySettingsBox').scrollIntoView({block:'start'})); } }
     }
 
     function showHome() {
@@ -8892,6 +9326,27 @@
       el.drawerHome.classList.add('active');
     }
 
+    const themePresets = {
+      midnight: {felt:'#173f72', deep:'#07182d', face:'light', back:'blueflame', border:'gold'},
+      classic: {felt:'#0a5a3c', deep:'#084a33', face:'light', back:'solid-green', border:'gold'},
+      royal: {felt:'#3a265f', deep:'#171020', face:'light', back:'mix-blue-black', border:'purple'},
+      obsidian: {felt:'#1b2226', deep:'#050709', face:'dark', back:'solid-black', border:'blue'}
+    };
+    function syncAppearancePreview() {
+      const a = state.appearance;
+      const preview = document.getElementById('themePreviewCards');
+      if (preview) preview.dataset.border = a.turnBorderStyle;
+      document.querySelectorAll('[data-theme]').forEach(btn => {
+        const t = themePresets[btn.dataset.theme];
+        btn.setAttribute('aria-pressed', String(!!t && a.felt.toLowerCase() === t.felt && a.feltDeep.toLowerCase() === t.deep && a.face === t.face && a.cardBack === t.back && a.turnBorderStyle === 'racer' && a.turnBorderPreset === t.border));
+      });
+    }
+    function applyThemePreset(name) {
+      const t = themePresets[name]; if (!t) return;
+      setFelt(t.felt,t.deep); setFace(t.face); setBack(t.back);
+      setTurnBorderAppearance('racer',turnBorderPresetColor(t.border),t.border);
+      syncAppearancePreview(); savePrefs(); renderAll();
+    }
     function setFace(face) {
       const next = face === 'dark' ? 'dark' : 'light';
       state.appearance.face = next;
@@ -8900,6 +9355,7 @@
       if (el.faceSelect) el.faceSelect.value = next;
       document.querySelectorAll('[data-face]').forEach(btn => btn.classList.toggle('active', btn.dataset.face === next));
       document.querySelectorAll('[data-facechoice]').forEach(btn => btn.classList.toggle('active', btn.dataset.facechoice === next));
+      syncAppearancePreview();
     }
 
     function makeDarkerColor(color) {
@@ -8936,9 +9392,9 @@
         .then(dataUrl => {
           setCustomCardImage(dataUrl);
           setBack('custom-image');
-          savePrefs();
+          const saved = savePrefs();
           renderAll();
-          toast('Photo card back applied.');
+          if (saved) toast('Photo card back applied.');
         })
         .catch(() => toast('Could not use that image.'));
       reader.readAsDataURL(file);
@@ -8989,6 +9445,7 @@
       };
       const summary = document.getElementById('cardBackSummary');
       if (summary) summary.textContent = labelMap[next] || 'Classic';
+      syncAppearancePreview();
     }
 
     function setFelt(color, deep = null) {
@@ -9000,6 +9457,7 @@
       document.documentElement.style.setProperty('--felt-deep', safeDeep);
       document.querySelectorAll('[data-felt]').forEach(btn => btn.classList.toggle('active', btn.dataset.felt.toLowerCase() === safe.toLowerCase()));
       if (el.customFelt) el.customFelt.value = safe;
+      syncAppearancePreview();
     }
 
     function turnBorderPresetColor(preset) {
@@ -9083,6 +9541,7 @@
       document.documentElement.style.setProperty('--turn-outline-color', activeColor);
       document.documentElement.style.setProperty('--turn-racer-color', activeColor);
       syncTurnBorderColorControls();
+      syncAppearancePreview();
       updateTurnRacerOverlay(true);
     }
 
@@ -9154,7 +9613,11 @@
     }
 
     function openNewGameConfirm() {
+      if (game.uiLock || requiredBlindChoice) { toast('Finish the current move first.'); return; }
       syncNewGameSetupControls();
+      document.getElementById('newGameSetupCopy').textContent = hasContinuableGameProgress() || game.roundActive
+        ? 'Starting a new game will replace your saved game.'
+        : 'Choose your opponents and difficulty.';
       if (el.newGameConfirmModal) el.newGameConfirmModal.classList.add('open');
     }
 
@@ -9163,6 +9626,7 @@
     }
 
     function confirmStartNewGame() {
+      if (game.uiLock || requiredBlindChoice) { toast('Finish the current move first.'); return; }
       const nextAiCount = validAiCount(el.newGameAiCount ? el.newGameAiCount.value : state.aiCount);
       const nextDifficulty = el.newGameDifficultyList?.dataset.selectedDifficulty || state.difficulty;
       setAiCountForNextGame(nextAiCount);
@@ -9175,7 +9639,7 @@
       if (el.drawer) el.drawer.classList.remove('open');
       showHome();
       const splashVisible = !!(el.splashOverlay && !el.splashOverlay.classList.contains('hidden'));
-      try { localStorage.removeItem(GAME_KEY); } catch (err) {}
+      // Keep the previous save until the newly dealt match is successfully committed.
       // Deal/render the new board before the splash flips away so the player
       // sees the real starting state underneath during the transition. The
       // dismiss routine waits a couple frames before animating, which keeps
@@ -9185,7 +9649,7 @@
     }
 
     function activateSettingsTab(tabName) {
-      const next = tabName === 'gameplay' ? 'gameplay' : 'appearance';
+      const next = ['gameplay','guidance'].includes(tabName) ? tabName : 'appearance';
       document.querySelectorAll('[data-settings-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.settingsTab === next);
       });
@@ -9479,7 +9943,9 @@
       const response = await fetch(`./version.json?ts=${Date.now()}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('Version check failed');
       const data = await response.json();
-      return normalizeVersion(data.label || data.version || data.appVersion || data.build);
+      const remote = normalizeVersion(data.label || data.version || data.appVersion || data.build);
+      if (!/^\d+(?:\.\d+)*$/.test(remote)) throw new Error('Invalid version response');
+      return remote;
     }
 
     function showUpdatePrompt(remote) {
@@ -9495,7 +9961,15 @@
       el.updateToast?.classList.add('hidden');
     }
 
-    async function checkForUpdate({ quiet = false, auto = false } = {}) {
+    function checkForUpdate(options = {}) {
+      if (applyingUpdateNow) return Promise.resolve(false);
+      if (!updateCheckPromise) {
+        updateCheckPromise = performUpdateCheck(options).finally(() => { updateCheckPromise = null; });
+      }
+      return updateCheckPromise;
+    }
+
+    async function performUpdateCheck({ quiet = false, auto = false } = {}) {
       if (!auto) setUpdateStatus('Checking for updates…');
       lastAutoUpdateCheck = Date.now();
       try {
@@ -9520,24 +9994,70 @@
       }
     }
 
-    async function clearTensCaches() {
-      if (!('caches' in window)) return;
-      const keys = await caches.keys();
-      await Promise.all(keys.filter(key => UPDATE_CACHE_PREFIXES.some(prefix => key.startsWith(prefix))).map(key => caches.delete(key)));
+    function workerVersion(worker) {
+      if (!worker) return Promise.resolve('');
+      return new Promise(resolve => {
+        const channel = new MessageChannel();
+        const finish = version => { clearTimeout(timer); channel.port1.close(); resolve(version); };
+        const timer = setTimeout(() => finish(''), 350);
+        channel.port1.onmessage = event => finish(normalizeVersion(event.data?.version));
+        try { worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]); }
+        catch (err) { finish(''); }
+      });
     }
 
     async function forceLatestVersion() {
+      if (applyingUpdateNow) return;
+      if (game.uiLock || requiredBlindChoice || game.clearInProgress) {
+        toast('Finish the current move before updating.'); return;
+      }
+      if (!saveGameProgress()) { toast('Could not save progress. Update postponed.'); return; }
       applyingUpdateNow = true;
       setUpdateStatus('Applying update…', 'stale');
+      el.forceLatestBtn && (el.forceLatestBtn.disabled = true);
+      el.updateToastNow && (el.updateToastNow.disabled = true);
       try {
+        const remote = await fetchRemoteVersion();
+        if (compareVersions(remote, APP_VERSION) <= 0) {
+          setUpdateAvailable(remote); setUpdateStatus('You are up to date.', 'fresh');
+          el.updateToast?.classList.add('hidden'); return;
+        }
         const registration = await navigator.serviceWorker?.getRegistration?.();
-        await registration?.update?.();
-        const freshRegistration = await navigator.serviceWorker?.getRegistration?.();
-        if (freshRegistration?.waiting) freshRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
-        await clearTensCaches();
-      } catch (err) {}
-      const path = window.location.pathname || './';
-      window.location.replace(`${path}?refresh=${Date.now()}`);
+        if (registration) {
+          await registration.update();
+          const deadline = Date.now() + 12000;
+          let ready = false;
+          while (Date.now() < deadline) {
+            const waiting = registration.waiting;
+            if (waiting && compareVersions(await workerVersion(waiting) || '0', remote) >= 0) {
+              waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+            const controller = navigator.serviceWorker.controller;
+            if (controller && compareVersions(await workerVersion(controller) || '0', remote) >= 0) {
+              ready = true; break;
+            }
+            await sleep(180);
+          }
+          if (!ready) throw new Error('Updated service worker is not ready');
+        }
+        // Verify the published HTML matches the manifest before leaving the current app.
+        const page = await fetch(`./index.html?refresh=${Date.now()}`, { cache: 'no-store' });
+        const html = page.ok ? await page.text() : '';
+        const published = html.match(/const APP_VERSION\s*=\s*['"](v?\d+(?:\.\d+)*)['"]/i)?.[1];
+        if (!published || compareVersions(published, remote) < 0) throw new Error('Release files are not synchronized');
+        if (game.uiLock || requiredBlindChoice || !saveGameProgress()) throw new Error('Move in progress or save unavailable');
+        const next = new URL(location.href);
+        next.searchParams.set('refresh', String(Date.now()));
+        location.replace(next.href);
+      } catch (err) {
+        console.warn('Tens update postponed:', err);
+        setUpdateStatus('Update not ready. Please try again shortly.', updateIsAvailable ? 'stale' : '');
+        toast('Update postponed. Your saved game is unchanged.');
+      } finally {
+        applyingUpdateNow = false;
+        el.forceLatestBtn && (el.forceLatestBtn.disabled = false);
+        el.updateToastNow && (el.updateToastNow.disabled = false);
+      }
     }
 
     function toggleInlineUpdatePanel() {
@@ -9561,13 +10081,6 @@
 
     function wireServiceWorkerUpdates() {
       if (!('serviceWorker' in navigator)) return;
-      let reloading = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!applyingUpdateNow) return;
-        if (reloading) return;
-        reloading = true;
-        window.location.reload();
-      });
       navigator.serviceWorker.getRegistration?.().then(registration => {
         if (!registration) return;
         if (registration.waiting) {
@@ -9587,6 +10100,188 @@
       }).catch(() => {});
     }
 
+
+    // Practice is a separate deterministic state machine. It never mutates game,
+    // invokes AI, records Trainer results, or writes a normal game checkpoint.
+    const LEARN_KEY = 'tens_onboarding_v1';
+    const learnDialog = document.getElementById('learnDialog');
+    const learnContent = document.getElementById('learnContent');
+    let practice = null;
+    let learnMode = '';
+    let learnFocus = null;
+    function firstTimeLearner() {
+      try { return ![LEARN_KEY,PREF_KEY,GAME_KEY,GAME_BACKUP_KEY,TRAINER_KEY].some(key => localStorage.getItem(key) !== null); }
+      catch (_) { return false; }
+    }
+    function rememberLearnChoice(value) { try { localStorage.setItem(LEARN_KEY, value); } catch (_) {} }
+    const practiceStages = [
+      {lesson:1,title:'Your cards',copy:'The goal is to get rid of every card. You can play from your hand or the face-up cards on your table. An uncovered face-down card can be flipped later. Tap the 3 on your table.',board:{pile:[],hand:['7♣','K♠'],table:[['3♦','6♠']]},target:'table',rank:'3',success:'You played a table card and uncovered a face-down card. The next player takes a turn.'},
+      {lesson:2,title:'Make a safe play',copy:'Play a card equal to or lower than the current card. Aces are low; J, Q and K are high. A 10 is special. Try a normal play against this 8.',board:{pile:['8♥'],hand:['7♠','8♣','K♦','10♣'],table:[]},target:'ordinary',success:'Correct! Equal or lower cards pass the turn without picking up the pile.'},
+      {lesson:3,title:'Play matching cards',copy:'An empty pile accepts any rank. You can play matching cards from your hand and table together. Select both Jacks, then tap Play cards.',board:{pile:[],hand:['J♣','4♦','K♠'],table:[['J♥','2♣']]},target:'match',rank:'J',count:2,success:'Both Jacks are gone — 20 points unloaded, and a face-down card is now uncovered.'},
+      {lesson:4,title:'The power of a 10',copy:'A 10 can be played on any pile. It clears all pile cards and lets you play again. Try the 10.',board:{pile:['K♣','5♦','3♥'],hand:['10♠','Q♦','7♣'],table:[]},target:'rank',rank:'10',success:'The pile is cleared! You keep the turn. A 10 is worth 30 points if you are stuck with it at the end.'},
+      {lesson:4,title:'Use your extra turn',copy:'The pile is now empty. Take advantage of the clear by unloading the Queen, which can be difficult to play on a low pile.',target:'rank',rank:'Q',success:'Nice! You used the clear to unload a high card.'},
+      {lesson:5,title:'Four of a kind',copy:'Four or more consecutive cards of the same rank also clear the pile. Three 4s are already on the pile. Complete the set.',board:{pile:['9♥','4♠','4♥','4♣'],hand:['4♦','2♣','K♥'],table:[]},target:'rank',rank:'4',success:'Four 4s in a row clear the entire pile. You keep your turn, without spending a 10.'},
+      {lesson:6,title:'What if you overplay?',copy:'A higher card other than a 10 makes you pick up the entire pile, including your own play. This is allowed. Try playing the King against a 3.',board:{pile:['8♠','3♦'],hand:['K♥','2♣'],table:[]},target:'rank',rank:'K',success:'You picked up all three cards. The pile is empty and you immediately get another play.'},
+      {lesson:6,title:'Recover from a pickup',copy:'You can now play any rank. Get rid of the King again to demonstrate your extra turn.',target:'rank',rank:'K',success:'The King is back on the pile, and your turn passes normally.'},
+      {lesson:6,title:'Flip a hidden card',copy:'Once a table stack is uncovered, you can flip its face-down card. You must play what you reveal, even if it causes a pickup. You may combine it with visible cards of the same rank. Tap the card back.',board:{pile:['7♥'],hand:['A♣'],table:[[null,'5♠']]},target:'blind',success:'You revealed a 5 and played it safely. If it had been higher than 7, you would have picked up the pile.'},
+      {lesson:7,title:'Finish a round',copy:'Only one card remains in your hand, and your table is empty. Play the last card to finish the round. Everyone else scores the cards they still hold.',board:{pile:['9♣'],hand:['2♦'],table:[]},target:'rank',rank:'2',success:'You went out first and score 0 points this round. Now let’s see who wins the full game.'},
+      {lesson:7,title:'Who wins the game?',copy:'Tens ends when anyone reaches 150 or more total points. The player with the lowest total wins — not necessarily the player who went out first in the last round.',quiz:true,success:'River wins with 65 points. Alex reached 150, ending the game. You won the round, but River had the lowest total overall.'}
+    ];
+    function learnButton(label,action,cls='learnBtn') { const b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=label; b.addEventListener('click',action); return b; }
+    function learnNode(tag,cls,text,parent=learnContent) { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; parent.append(n); return n; }
+    function learnHeader(title) { const head=learnNode('div','learnHead'); const h=learnNode('h2','',title,head); h.id='learnDialogTitle'; h.tabIndex=-1; const close=learnButton('×',closeLearn,'learnClose'); close.setAttribute('aria-label','Close Learn to Play'); head.append(close); }
+    function openLearn(mode) {
+      if (el.splashOverlay.classList.contains('hidden')) return;
+      if (!learnDialog.open) { learnFocus=document.activeElement; learnDialog.showModal(); }
+      learnMode=mode;
+      if(mode==='welcome') {renderLearnWelcome();document.getElementById('learnDialogTitle').focus({preventScroll:true});} else startPractice(0);
+    }
+    function closeLearn() {
+      if (practice?.busy) return;
+      learnDialog.querySelectorAll('.learnMotionLayer').forEach(n=>n.remove());
+      if(learnMode==='welcome') rememberLearnChoice('skipped');
+      learnMode=''; practice=null; learnDialog.close(); learnContent.replaceChildren();
+      if(learnFocus?.isConnected) learnFocus.focus({preventScroll:true});
+    }
+    function renderLearnWelcome() {
+      learnContent.replaceChildren(); learnHeader('Welcome to Tens');
+      learnNode('div','learnWelcomeIcon','♠ ♥ ♣').setAttribute('aria-hidden','true');
+      learnNode('h3','learnTitle','A new card game to master');
+      learnNode('p','learnCopy','Learn the basics in seven short, interactive lessons. Practice is separate from real games, so there’s no pressure and nothing to lose.');
+      learnContent.append(learnButton('Learn to Play',()=>{rememberLearnChoice('started');learnMode='practice';startPractice(0);},'learnBtn primary'));
+      learnContent.append(learnButton('Skip for now',closeLearn));
+    }
+    function startPractice(index, board=null) {
+      learnDialog.querySelectorAll('.learnMotionLayer').forEach(n=>n.remove());
+      learnMode='practice'; rememberLearnChoice('started');
+      const stage=practiceStages[index]; let serial=0;
+      const make=value=>value?{id:`practice-${index}-${serial++}`,rank:value.slice(0,-1),suit:value.slice(-1)}:null;
+      const source=stage.board;
+      if(source) board={pile:source.pile.map(make),hand:source.hand.map(make),table:source.table.map(([up,down])=>({up:make(up),down:make(down)}))};
+      practice={index,board:board||{pile:[],hand:[],table:[]},selected:new Set(),done:false,busy:false,message:'',tone:'',lastIds:[]};
+      renderPractice(); learnDialog.scrollTop=0; document.getElementById('learnDialogTitle').focus({preventScroll:true});
+    }
+    async function practicePlay(cards, blind=false) {
+      const p=practice, st=practiceStages[p.index], board=p.board;
+      if(p.done||p.busy||!cards.length)return;
+      const rank=cards[0].rank, top=board.pile.at(-1)?.rank;
+      const overplay=rank!=='10'&&top&&RVAL[rank]>RVAL[top];
+      const correct=st.target==='blind'?blind:st.target==='ordinary'?(!blind&&!overplay&&rank!=='10'):st.target==='match'?(rank===st.rank&&cards.length===st.count):st.target==='table'?board.table.some(t=>t.up===cards[0])&&rank===st.rank:rank===st.rank;
+      if(!correct){ p.message=st.target==='ordinary'?'Try an ordinary card equal to or lower than 8. A 10 clears, but that comes later.':st.target==='match'?'Select both Jacks, one from your hand and one from your table.':st.target==='blind'?'Tap the uncovered face-down card.':`For this lesson, ${st.target==='table'?'tap the table ': 'play the '}${st.rank}.`;p.tone='try';renderPractice();return; }
+      const ids=new Set(cards.map(c=>c.id));
+      const allCards=[...board.hand,...board.pile,...board.table.flatMap(t=>[t.up,t.down]).filter(Boolean)];
+      const layer=learnNode('div','learnMotionLayer',undefined,learnDialog);
+      layer.setAttribute('aria-hidden','true');
+      const findAll=id=>[...learnContent.querySelectorAll('[data-card-id]')].filter(n=>n.dataset.cardId===id);
+      const view={layer,cards:Object.fromEntries(allCards.map(c=>[c.id,c])),findAll,find:id=>findAll(id)[0]||null,
+        enabled:animationsEnabled()&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        pilePanel:()=>learnContent.querySelector('.practicePile'),pileSlot:()=>learnContent.querySelector('.learnCards.pile'),
+        liveRect:()=>{const node=learnContent.querySelector('.practiceLive');if(node)return node.getBoundingClientRect();const r=learnContent.querySelector('.learnCards.pile').getBoundingClientRect();const w=r.height/CARD_RATIO;return {left:r.left+(r.width-w)/2,top:r.top,width:w,height:r.height};},render:renderPractice};
+      const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height};};
+      const sources=cards.map(c=>({id:c.id,...rect(view.find(c.id))}));
+      const oldPileRects=new Map(board.pile.map(c=>[c.id,rect(view.find(c.id))]));
+      const previousHeight=learnDialog.style.height;
+      const previousScroll=learnDialog.scrollTop;
+      p.busy=true;p.selected.clear();learnDialog.setAttribute('aria-busy','true');
+      learnDialog.style.height=`${learnDialog.getBoundingClientRect().height}px`;
+      // Keep all controls inert while the shared animation completes, without changing layout.
+      learnContent.inert=true;
+      const removePlayed=()=>{board.hand=board.hand.filter(c=>!ids.has(c.id));board.table.forEach(t=>{if(ids.has(t.up?.id))t.up=null;if(ids.has(t.down?.id))t.down=null;});board.pile.push(...cards);};
+      let moved=false;
+      try {
+        if(overplay){
+          await animateOverplayToPile([...ids],0,sources,{},view);
+          removePlayed();moved=true;renderPractice();
+          const incoming=board.pile.slice();const pickupSources=new Map(incoming.map(c=>[c.id,rect(view.find(c.id))]));
+          const oldHand=new Map(board.hand.map(c=>[c.id,rect(view.find(c.id))]));
+          board.hand=[...board.hand,...incoming].sort((a,b)=>RVAL[a.rank]-RVAL[b.rank]||suitOrder.indexOf(a.suit)-suitOrder.indexOf(b.suit));board.pile=[];
+          renderPractice();
+          if(view.enabled){
+            const findHand=id=>view.find(id);const hidden=incoming.map(c=>findHand(c.id));hidden.forEach(n=>n.classList.add('pickupIncomingHidden'));
+            const reveal=()=>hidden.forEach(n=>n.classList.remove('pickupIncomingHidden'));
+            await animatePickupLanding(incoming.map(c=>c.id),oldHand,pickupSources,id=>rect(findHand(id)),findHand,reveal,view);
+          }
+        } else {
+          if(blind) await animateBlindFlipCard(0,0,cards[0].id,cards[0],sources,view);
+          removePlayed();moved=true;
+          if(blind){renderPractice();}
+          else {
+            // The same landing routine as normal gameplay. Existing pile cards also
+            // glide into their new practice positions rather than jumping.
+            const landing=animateCardsToFinalLive([...ids],0,sources,true,view);
+            const shifted=[];let shiftIndex=0;
+            if(view.enabled) for(const [id,src] of oldPileRects){const n=view.find(id);if(!n)continue;const target=rect(n);if(Math.abs(src.left-target.left)+Math.abs(src.top-target.top)<1)continue;n.classList.add('clearSourceHidden');const sprite=buildMotionSprite(id,src,view);attachMotionSprite(sprite,view);shifted.push(animateArchiveSpriteToTarget(sprite,src,target,{delay:Math.min(90,shiftIndex++*22),duration:LIVE_TO_ARCHIVE_MS+Math.min(100,oldPileRects.size*14),drift:-8-Math.min(12,oldPileRects.size*1.5)}).finally(()=>{n.classList.remove('clearSourceHidden');sprite.remove();}));}
+            await Promise.all([landing,...shifted]);
+          }
+          let run=0;for(let i=board.pile.length-1;i>=0&&board.pile[i].rank===rank;i--)run++;
+          if(rank==='10'||run>=4){
+            const burst=rank==='10'?flashTenText(view):flashClearText(view);
+            await animatePileClear(board.pile.map(c=>c.id),view);board.pile=[];renderPractice();
+            // Text is decorative, and does not delay the next lesson.
+            void burst;
+          }
+        }
+      } catch(error) {
+        console.warn('Practice animation fallback',error);
+        if(!moved)removePlayed();
+        let run=0;for(let i=board.pile.length-1;i>=0&&board.pile[i].rank===rank;i--)run++;
+        if(overplay){board.hand.push(...board.pile);board.pile=[];}else if(rank==='10'||run>=4)board.pile=[];
+      } finally {
+        p.busy=false;p.done=true;p.message=st.success;p.tone='good';p.lastIds=[];
+        learnContent.inert=false;learnDialog.removeAttribute('aria-busy');learnDialog.style.height=previousHeight;
+        renderPractice();learnDialog.scrollTop=previousScroll;
+        // Keep the same decorative burst duration, but remove it if the lesson changes.
+        setTimeout(()=>layer.remove(),2800);
+      }
+    }
+    function practiceTap(card,blind=false) {
+      const p=practice,st=practiceStages[p.index]; if(p.done||p.busy)return;
+      if(st.target==='match') {
+        if(blind||card.rank!==st.rank){p.message='Select the two Jacks for this lesson.';p.tone='try';}
+        else {p.selected.has(card.id)?p.selected.delete(card.id):p.selected.add(card.id);p.message=`${p.selected.size} of 2 Jacks selected.`;p.tone='';}
+        renderPractice();
+      } else practicePlay([card],blind);
+    }
+    function practiceCard(card,parent,active,blind=false) {
+      const node=blind?createBackCard({id:card.id,zone:'practice',playable:active,onClick:active?()=>practiceTap(card,true):null}):createCard(card,{zone:'practice',playable:active,onClick:active?()=>practiceTap(card):null});
+      if(blind) {node.setAttribute('aria-label',active?'Flip face-down card':'Face-down card');}
+      if(active&&practiceStages[practice.index].target==='match')node.setAttribute('aria-pressed',String(practice.selected.has(card.id)));
+      node.classList.toggle('practiceSelected',practice.selected.has(card.id));
+      if(state.toggles.animations&&practice.lastIds.includes(card.id))node.classList.add('practiceNew');
+      parent.append(node);return node;
+    }
+    function practiceZone(board,label,cards,active,cls='') {const zone=learnNode('div',`learnZone${cls==='pile'?' practicePile':''}`,undefined,board);learnNode('div','learnZoneLabel',label,zone);const row=learnNode('div',`learnCards ${cls||'practiceHand'}`,undefined,zone);cards.forEach((c,i)=>{const node=practiceCard(c,row,active);if(cls==='pile'&&i===cards.length-1){node.classList.add('practiceLive');node.setAttribute('aria-label',`Current card: ${cardLabel(c)}`);}});if(!cards.length)learnNode('div','learnEmpty',cls==='pile'?'Empty pile':'No cards',row);return row;}
+    function renderPractice() {
+      const p=practice,st=practiceStages[p.index]; const focusId=document.activeElement?.dataset?.cardId; learnContent.replaceChildren();learnHeader('Learn to Play');
+      const progress=learnNode('div','learnProgress');learnNode('span','',`Lesson ${st.lesson} of 7`,progress);const dots=learnNode('div','learnDots',undefined,progress);dots.setAttribute('aria-hidden','true');for(let n=1;n<=7;n++)learnNode('i',n===st.lesson?'current':n<st.lesson?'done':'',undefined,dots);
+      learnNode('h3','learnTitle',st.title);learnNode('p','learnCopy',st.copy);
+      if(st.quiz){
+        const score=learnNode('table','learnScore');score.innerHTML='<thead><tr><th>Player</th><th>Before</th><th>Round</th><th>Total</th></tr></thead><tbody><tr><td>You</td><td>72</td><td>0</td><td>72</td></tr><tr><td>Alex</td><td>120</td><td>30</td><td>150</td></tr><tr><td>River</td><td>55</td><td>10</td><td>65</td></tr></tbody>';
+        learnNode('p','learnCopy','Aces = 1; 2–9 = face value; J, Q, K = 10; tens = 30. Who wins?');
+        const choices=learnNode('div','learnChoices');for(const name of ['You','Alex','River']){const b=learnButton(name,()=>{p.done=name==='River';p.message=p.done?st.success:'Look for the lowest total score, not the highest.';p.tone=p.done?'good':'try';renderPractice();});b.disabled=p.done;choices.append(b);}
+      } else {
+        const board=learnNode('div','learnBoard');practiceZone(board,p.board.pile.length?`Current pile · ${p.board.pile.at(-1).rank} on top`:'Current pile',p.board.pile,false,'pile');
+        if(p.board.table.length){const z=learnNode('div','learnZone',undefined,board);learnNode('div','learnZoneLabel','Your table',z);const row=learnNode('div','learnCards',undefined,z);p.board.table.forEach(t=>{if(!t.up&&!t.down){learnNode('div','learnEmpty','Empty stack',row);return;}const stack=learnNode('div',`learnStack${t.up&&t.down?' covered':''}`,undefined,row);if(t.down)practiceCard(t.down,stack,!t.up&&!p.done,true);if(t.up)practiceCard(t.up,stack,!p.done);});}
+        practiceZone(board,'Your hand',p.board.hand,!p.done);
+      }
+      const feedback=learnNode('div',`learnFeedback ${p.tone}`,p.message||(p.busy?'Watch the cards move.':st.quiz?'Select the winner.':st.target==='match'?'Select the matching cards to make a combined play.':'Tap a card to try the move.')); feedback.setAttribute('role','status');
+      const actions=learnNode('div','learnActions');const back=learnButton('Back',()=>{const lesson=st.lesson-1;const index=practiceStages.findIndex(x=>x.lesson===lesson);startPractice(Math.max(0,index));});back.disabled=st.lesson===1;actions.append(back);
+      if(st.target==='match'&&!p.done){const play=learnButton('Play cards',()=>practicePlay([...p.board.hand,...p.board.table.map(t=>t.up).filter(Boolean)].filter(c=>p.selected.has(c.id))),'learnBtn primary');play.disabled=p.selected.size!==st.count;actions.append(play);}
+      else {const next=learnButton(p.index===practiceStages.length-1?'Finish':practiceStages[p.index+1].lesson===st.lesson?'Continue':'Next lesson',()=>{if(p.index===practiceStages.length-1)renderLearnComplete();else startPractice(p.index+1,p.board);},'learnBtn primary');next.disabled=!p.done;actions.append(next);}
+      const foot=learnNode('div','learnFoot');foot.append(learnButton('Rules & scoring',()=>{closeLearn();openSplashDrawerPage('rulesPage');},'learnLink'),learnButton('Exit tutorial',closeLearn,'learnLink'));
+      if(p.done&&!p.busy) actions.querySelector('.primary')?.focus({preventScroll:true});
+      else if(focusId) [...learnContent.querySelectorAll('[data-card-id]')].find(n=>n.dataset.cardId===focusId)?.focus({preventScroll:true});
+    }
+    function renderLearnComplete(){
+      learnDialog.querySelectorAll('.learnMotionLayer').forEach(n=>n.remove());
+      learnMode='complete';rememberLearnChoice('completed');learnContent.replaceChildren();learnHeader('You’re ready to play');learnNode('div','learnWelcomeIcon','✓');learnNode('h3','learnTitle','All seven lessons complete');learnNode('p','learnCopy','Start a real game whenever you’re ready. You can replay these lessons from Learn to Play at any time.');
+      const label=learnNode('label','learnOpt');const input=document.createElement('input');input.type='checkbox';input.checked=!!state.toggles.beginnerGuidance;label.append(input);learnNode('span','','Enable beginner guidance in real games (change anytime in Settings → Guidance).',label);
+      const apply=()=>{if(state.toggles.beginnerGuidance!==input.checked){state.toggles.beginnerGuidance=input.checked;syncToggleButtons();savePrefs();}closeLearn();};
+      learnContent.append(learnButton('Start a game',()=>{apply();openNewGameConfirm();},'learnBtn primary'),learnButton('Return to home',apply));
+      document.getElementById('learnDialogTitle').focus({preventScroll:true});learnDialog.scrollTop=0;
+    }
+    learnDialog.addEventListener('cancel',event=>{event.preventDefault();closeLearn();});
+
     function bindEvents() {
       const on = (node, type, handler, options) => {
         if (node && typeof node.addEventListener === 'function') node.addEventListener(type, handler, options);
@@ -9602,7 +10297,7 @@
       if (el.startNewGameMenuBtn) el.startNewGameMenuBtn.addEventListener('click', openNewGameConfirm);
       if (el.splashStartBtn) el.splashStartBtn.addEventListener('click', openNewGameConfirm);
       if (el.splashContinueBtn) el.splashContinueBtn.addEventListener('click', continueSavedGame);
-      if (el.splashRulesBtn) el.splashRulesBtn.addEventListener('click', () => openSplashDrawerPage('rulesPage'));
+      if (el.splashRulesBtn) el.splashRulesBtn.addEventListener('click', () => openLearn('practice'));
       document.querySelectorAll('[data-splash-page]').forEach(btn => btn.addEventListener('click', () => openSplashDrawerPage(btn.dataset.splashPage)));
       if (el.splashAiCount) el.splashAiCount.addEventListener('change', event => setAiCountForNextGame(event.target.value));
       if (el.newGameCancelBtn) el.newGameCancelBtn.addEventListener('click', closeNewGameConfirm);
@@ -9611,6 +10306,7 @@
       if (el.newGameConfirmModal) el.newGameConfirmModal.addEventListener('click', event => { if (event.target === el.newGameConfirmModal) closeNewGameConfirm(); });
       document.querySelectorAll('[data-back]').forEach(btn => btn.addEventListener('click', showHome));
       document.querySelectorAll('[data-settings-tab]').forEach(btn => btn.addEventListener('click', () => activateSettingsTab(btn.dataset.settingsTab)));
+      document.querySelectorAll('[data-theme]').forEach(btn => btn.addEventListener('click', () => applyThemePreset(btn.dataset.theme)));
       document.querySelectorAll('[data-collapse-target]').forEach(btn => btn.addEventListener('click', () => toggleSectionContent(btn.dataset.collapseTarget)));
       if (el.faceSelect) el.faceSelect.addEventListener('change', event => { setFace(event.target.value); savePrefs(); renderAll(); });
       document.querySelectorAll('[data-facechoice]').forEach(btn => btn.addEventListener('click', () => { setFace(btn.dataset.facechoice); savePrefs(); renderAll(); }));
@@ -9636,8 +10332,10 @@
           const key = btn.dataset.toggle;
           state.toggles[key] = !state.toggles[key];
           btn.classList.toggle('on', state.toggles[key]);
-          if (key === 'liveExpertHint') btn.setAttribute('aria-checked', String(!!state.toggles[key]));
+          btn.setAttribute('role', 'switch');
+          btn.setAttribute('aria-checked', String(!!state.toggles[key]));
           if (key === 'showSuits') document.body.classList.toggle('hide-suits', !state.toggles[key]);
+          if (guidanceKeys.includes(key)) syncToggleButtons();
           if (key === 'showHint') {
             const hintCopy = document.getElementById('hintCopy');
             if (hintCopy) hintCopy.textContent = 'Hints use the Expert planner on a cloned board state. They explain the recommendation without making a play.';
@@ -9646,7 +10344,7 @@
             state.toggles.centerLivePile = true;
             btn.classList.add('on');
           }
-          if (['animations', 'multiCardFanIn', 'overplayCountSteps', 'showSuits', 'showHint', 'liveExpertHint', 'centerLivePile'].includes(key)) savePrefs();
+          savePrefs();
           renderAll();
         });
       });
@@ -9710,21 +10408,25 @@
       window.addEventListener('resize', () => requestAnimationFrame(layoutAll));
       window.addEventListener('orientationchange', () => setTimeout(layoutAll, 180));
       bindDrawerSwipe();
-      window.addEventListener('beforeunload', saveGameProgress);
+      window.addEventListener('pagehide', () => saveGameProgress());
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveGameProgress();
+      });
     }
 
+    const offerFirstLaunchTutorial = firstTimeLearner();
     loadPrefs();
     loadTrainerMemory();
     bindEvents();
-    setFace('light');
     setAiCountForNextGame(state.aiCount);
     renderDifficultyDescriptions();
     refreshSplashHome();
-    if (el.versionLabel) el.versionLabel.textContent = 'v135';
+    if (el.versionLabel) el.versionLabel.textContent = APP_VERSION;
     setUpdateAvailable('');
     setUpdateStatus('Tap Check for update.');
     wireServiceWorkerUpdates();
     startAutomaticUpdateChecks();
+    if (offerFirstLaunchTutorial) openLearn('welcome');
 
     // PWA: load the manifest/service worker only on supported protocols.
     const pwaCanLoadManifest = location.protocol === 'https:' || location.protocol === 'http:';
@@ -9739,7 +10441,7 @@
       window.addEventListener('load', () => {
         const okProtocol = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         if (!okProtocol) return;
-        navigator.serviceWorker.register('sw.js')
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
           .then(registration => registration.update())
           .catch(error => console.warn('Service worker registration failed:', error));
       });

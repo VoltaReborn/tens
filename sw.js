@@ -1,101 +1,90 @@
-// sw.js — Tens smart cache with update-friendly network-first files
-const CACHE_VERSION = 'v135';
+// Tens PWA — versioned shell, safe offline responses and explicit update activation.
+const CACHE_VERSION = 'v142';
 const STATIC_CACHE = `tens-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `tens-runtime-${CACHE_VERSION}`;
+const base = self.registration.scope;
+const asset = path => new URL(path, base).href;
+const INDEX = asset('./index.html');
+const VERSION = asset('./version.json');
+const OPTIONAL_ASSETS = ['./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const offline = () => new Response('Offline', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
 
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './version.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
-];
-
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
+self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    // Do not install a partial or mismatched release.
+    const [page, version] = await Promise.all([INDEX, VERSION].map(url => fetch(url, {cache:'no-store'})));
+    if (!page.ok || !version.ok) throw new Error('Tens shell unavailable');
+    const data = await version.clone().json();
+    const html = await page.clone().text();
+    const build = html.match(/const APP_VERSION\s*=\s*['"](v?\d+(?:\.\d+)*)['"]/i)?.[1];
+    if (data.version !== CACHE_VERSION || build !== CACHE_VERSION) throw new Error('Tens release version mismatch');
     const cache = await caches.open(STATIC_CACHE);
-    const base = self.registration.scope;
-    for (const rel of ASSETS) {
-      const url = new URL(rel, base).toString();
-      try {
-        const response = await fetch(url, { cache: 'no-cache' });
-        if (!response.ok) throw new Error(response.status + ' ' + response.statusText);
-        await cache.put(url, response.clone());
-      } catch (err) {
-        console.error('[SW] precache skipped:', url, '→', err.message);
-      }
-    }
+    await cache.put(INDEX, page);
+    await cache.put(VERSION, version);
+    await Promise.allSettled(OPTIONAL_ASSETS.map(async path => {
+      const url = asset(path);
+      const response = await fetch(url, {cache:'no-store'});
+      if (response.ok) await cache.put(url, response);
+    }));
+    // First installs activate normally; subsequent installs wait for Apply update.
   })());
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(
-      names
-        .filter(name => (name.startsWith('tens-static-') || name.startsWith('tens-runtime-')) && ![STATIC_CACHE, RUNTIME_CACHE].includes(name))
-        .map(name => caches.delete(name))
-    );
+    await Promise.all(names.filter(name => /^(tens-static-|tens-runtime-)/.test(name) &&
+      ![STATIC_CACHE,RUNTIME_CACHE].includes(name)).map(name => caches.delete(name)));
     await self.clients.claim();
   })());
 });
 
-self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING' || (event.data && event.data.type === 'SKIP_WAITING')) self.skipWaiting();
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING' || event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
+  if (event.data?.type === 'GET_VERSION' && event.ports[0]) event.ports[0].postMessage({version:CACHE_VERSION});
 });
 
-function isHTMLRequest(request) {
-  return request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
-}
-
-function isNetworkFirstUrl(url, request) {
-  return isHTMLRequest(request) || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/version.json');
-}
-
-async function networkFirst(request) {
+async function networkFirst(request, key, {allowCached = true} = {}) {
   const cache = await caches.open(STATIC_CACHE);
   try {
-    const fresh = await fetch(request, { cache: 'no-store' });
-    if (fresh && fresh.ok) await cache.put(request, fresh.clone());
-    return fresh;
-  } catch (err) {
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    const fallback = await cache.match(new URL('./index.html', self.registration.scope).toString());
-    return fallback || new Response('Offline', { status: 503, statusText: 'Offline' });
-  }
+    const response = await fetch(request, {cache:'no-store'});
+    if (response.ok) {
+      try { await cache.put(key, response.clone()); } catch (err) { console.warn('Tens cache write failed:', err); }
+      return response;
+    }
+    if (response.status < 500 || !allowCached) return response;
+  } catch (err) { /* offline fallback below */ }
+  return (allowCached && await cache.match(key)) || offline();
 }
 
 async function cacheFirst(request) {
-  const cached = await caches.match(request);
+  const staticCache = await caches.open(STATIC_CACHE);
+  const runtimeCache = await caches.open(RUNTIME_CACHE);
+  const cached = await staticCache.match(request) || await runtimeCache.match(request);
   if (cached) return cached;
-  const response = await fetch(request);
-  if (response && response.ok) {
-    const cache = await caches.open(STATIC_CACHE);
-    await cache.put(request, response.clone());
-  }
-  return response;
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      try { await runtimeCache.put(request, response.clone()); } catch (err) { console.warn('Tens cache write failed:', err); }
+    }
+    return response;
+  } catch (err) { return offline(); }
 }
 
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
+self.addEventListener('fetch', event => {
+  const request = event.request;
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (isNetworkFirstUrl(url, request)) {
-    event.respondWith(networkFirst(request));
-    return;
+  if (url.origin !== self.location.origin || !url.href.startsWith(base)) return;
+  const path = url.pathname;
+  if (path === new URL(VERSION).pathname) {
+    // A stale manifest must not report "up to date" while offline.
+    event.respondWith(networkFirst(request, VERSION, {allowCached:false}));
+  } else if (path === new URL(asset('./sw.js')).pathname) {
+    event.respondWith(networkFirst(request, asset('./sw.js')));
+  } else if (request.mode === 'navigate' || path === new URL(INDEX).pathname) {
+    event.respondWith(networkFirst(request, INDEX));
+  } else {
+    event.respondWith(cacheFirst(request));
   }
-
-  event.respondWith(cacheFirst(request).catch(async () => {
-    const runtime = await caches.open(RUNTIME_CACHE);
-    const cached = await runtime.match(request);
-    if (cached) return cached;
-    const staticCache = await caches.open(STATIC_CACHE);
-    return staticCache.match(new URL('./index.html', self.registration.scope).toString());
-  }));
 });
