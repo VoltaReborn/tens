@@ -3968,7 +3968,6 @@
     .handPill { padding:2px 4px; font-size:clamp(.48rem,1.75vw,.61rem); box-shadow:none; background:#0a1525; border-color:#ad914f8c; color:#f0d99e; font-variant-numeric:tabular-nums; }
     .oppTotal { white-space:nowrap; color:#c3d8ee; font-size:clamp(.48rem,1.8vw,.63rem); font-weight:750; font-variant-numeric:tabular-nums; flex:none; }
     .oppTotal.last { color:#ff9a96; font-weight:950; }
-    .oppTurn { flex:none; width:6px; height:6px; border-radius:50%; background:#f5d687; box-shadow:0 0 5px #f0ca6880; }
     .opponent.isCurrent .oppNameText { color:#ffe3a0; }
     .pilePanel { display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; gap:3px; padding:4px 5px; }
     .pileHeader { display:flex; align-items:center; justify-content:space-between; gap:5px; min-width:0; }
@@ -4166,7 +4165,7 @@
           <div class="drawerInlineUpdate collapsed" id="drawerInlineUpdate" aria-live="polite">
             <div class="sectionBox updateMainBox">
               <h3>App update</h3>
-              <p id="updateStatusText">Current: v144. Latest: unknown.</p>
+              <p id="updateStatusText">Current: v145. Latest: unknown.</p>
               <div class="updateBtnGrid">
                 <button class="miniBtn" id="checkUpdateBtn" type="button">Check for update</button>
                 <button class="miniBtn primaryUpdateBtn hidden" id="forceLatestBtn" type="button">Apply update</button>
@@ -4174,7 +4173,7 @@
             </div>
           </div>
           <div class="drawerFooterTools">
-            <button class="drawerVersionBadge" id="versionPillBtn" type="button" aria-label="App update and version"><strong id="versionLabel">v144</strong><span class="versionUpdateDot" aria-hidden="true"></span></button>
+            <button class="drawerVersionBadge" id="versionPillBtn" type="button" aria-label="App update and version"><strong id="versionLabel">v145</strong><span class="versionUpdateDot" aria-hidden="true"></span></button>
           </div>
         </div>
 
@@ -4549,7 +4548,7 @@
     const DISPLAY_RVAL = { A: 14, K: 13, Q: 12, J: 11, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2 };
     const suitOrder = ['♣', '♦', '♥', '♠'];
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const APP_VERSION = 'v144';
+    const APP_VERSION = 'v145';
     const AI_STEP_MS = 520;
     const AI_CLEAR_MS = 310;
     const CARD_TO_LIVE_MS = 610;
@@ -7025,7 +7024,7 @@
         const showLastCardBadge = previousCount != null && previousCount > 1 && totalRemaining === 1;
         panel.className = `opponent ${i % 2 === 0 ? 'left' : 'right'}${isTurn ? ' isCurrent' : ''}`;
         panel.dataset.playerId = player.id;
-        panel.innerHTML = `<div class="oppName"><span class="oppNameText">${escapeHtml(player.name)}</span><span class="handPill" title="Cards in hand" aria-label="${handCount} cards in hand">${handCount} hand</span><span class="oppTotal${totalRemaining === 1 ? ' last' : ''}" title="Total cards remaining" aria-label="${totalRemaining} cards remaining">${totalRemaining === 1 ? 'Last card' : `${totalRemaining} total`}</span>${isTurn ? '<span class="oppTurn" role="img" aria-label="Current turn" title="Current turn"></span>' : ''}</div>${showLastCardBadge ? '<span class="lastCardWarning">LAST CARD</span>' : ''}<div class="oppStacks"></div>`;
+        panel.innerHTML = `<div class="oppName"><span class="oppNameText">${escapeHtml(player.name)}</span><span class="handPill" title="Cards in hand" aria-label="${handCount} cards in hand">H: ${handCount}</span><span class="oppTotal${totalRemaining === 1 ? ' last' : ''}" title="Total cards remaining" aria-label="${totalRemaining} cards remaining">${totalRemaining === 1 ? 'Last card' : `${totalRemaining} total`}</span></div>${showLastCardBadge ? '<span class="lastCardWarning">LAST CARD</span>' : ''}<div class="oppStacks"></div>`;
         applyTurnFrame(panel, isTurn);
         panel.addEventListener('click', () => animateOpponentHandBadgeFocus(player.id));
         const stacks = panel.querySelector('.oppStacks');
