@@ -100,7 +100,7 @@ self.addEventListener('fetch', event => {
     // The version check and pre-reload release probe always need the network.
     event.respondWith(fetch(request,{cache:'no-store'}).catch(offline));
   } else if (key===base || key===INDEX) {
-    event.respondWith(request.mode==='navigate' ? navigationShell() : cachedAsset(INDEX));
+    event.respondWith(navigationShell());
   } else if (INSTALL_ASSETS.includes(key) || PREVIEWS.includes(key)) {
     event.respondWith(cachedAsset(key));
   }

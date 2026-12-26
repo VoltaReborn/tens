@@ -10785,6 +10785,14 @@
       if (!('serviceWorker' in navigator)) return;
       navigator.serviceWorker.addEventListener('controllerchange',reconcileController);
       void reconcileController();
+      // v146's Apply link carried only a refresh timestamp. WebKit can still
+      // have the previous document at the unqualified address in this tab.
+      // Revalidate that address through our worker without reloading the game.
+      const params=new URLSearchParams(location.search);
+      if (params.has('refresh') && !params.has('tensBuild') &&
+          navigator.serviceWorker.controller?.scriptURL===new URL('sw.js',location.href).href) {
+        void fetch(location.pathname,{cache:'reload'}).then(r=>r.arrayBuffer()).catch(()=>{});
+      }
       navigator.serviceWorker.getRegistration?.().then(registration => {
         if (!registration) return;
         if (registration.waiting) {
