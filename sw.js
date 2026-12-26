@@ -1,5 +1,5 @@
 // Tens PWA — versioned shell, safe offline responses and explicit update activation.
-const CACHE_VERSION = 'v146';
+const CACHE_VERSION = 'v147';
 const STATIC_CACHE = `tens-static-${CACHE_VERSION}`;
 const base = self.registration.scope;
 const asset = path => new URL(path, base).href;
@@ -18,7 +18,9 @@ self.addEventListener('install', event => {
     const controller = new AbortController();
     const timer = setTimeout(()=>controller.abort(), 25000);
     const responses = await Promise.all(urls.map(async url => {
-      const response = await fetch(url,{cache:'no-store',redirect:'error',signal:controller.signal});
+      const source = new URL(url);
+      source.searchParams.set('tensBuild', CACHE_VERSION);
+      const response = await fetch(source,{cache:'no-store',redirect:'error',signal:controller.signal});
       if (!response.ok) throw new Error('Tens shell unavailable');
       const probe = response.clone();
       if (url===INDEX) {
@@ -37,7 +39,7 @@ self.addEventListener('install', event => {
     })).finally(()=>clearTimeout(timer));
     const cache = await caches.open(STATIC_CACHE);
     await Promise.all(urls.map((url,i) => cache.put(url,responses[i])));
-    // First installs activate normally; subsequent installs wait for Apply update.
+    // Later installs wait for a safe handoff or for all windows to close.
   })());
 });
 
@@ -54,6 +56,17 @@ self.addEventListener('message', event => {
   if (event.data === 'SKIP_WAITING' || event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
   if (event.data?.type === 'GET_VERSION' && event.ports[0]) event.ports[0].postMessage({version:CACHE_VERSION});
 });
+
+// Keep the offline copy in Cache Storage but do not let the HTTP page cache
+// reuse a worker navigation across releases. The query is never a cache key.
+async function navigationShell() {
+  const response=await cachedAsset(INDEX);
+  if (!response.ok) return response;
+  const headers=new Headers(response.headers);
+  headers.set('Cache-Control','no-store');
+  for (const key of ['content-encoding','content-length','etag','expires','last-modified']) headers.delete(key);
+  return new Response(response.body,{status:response.status,headers});
+}
 
 // The active shell is immutable. Only a verified worker can replace it. If the
 // browser evicts storage, restore the matching shell from its canonical URL.
@@ -87,7 +100,7 @@ self.addEventListener('fetch', event => {
     // The version check and pre-reload release probe always need the network.
     event.respondWith(fetch(request,{cache:'no-store'}).catch(offline));
   } else if (key===base || key===INDEX) {
-    event.respondWith(cachedAsset(INDEX));
+    event.respondWith(request.mode==='navigate' ? navigationShell() : cachedAsset(INDEX));
   } else if (INSTALL_ASSETS.includes(key) || PREVIEWS.includes(key)) {
     event.respondWith(cachedAsset(key));
   }
