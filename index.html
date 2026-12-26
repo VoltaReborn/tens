@@ -4213,7 +4213,7 @@
           <div class="drawerInlineUpdate collapsed" id="drawerInlineUpdate" aria-live="polite">
             <div class="sectionBox updateMainBox">
               <h3>App update</h3>
-              <p id="updateStatusText">Current: v147. Latest: unknown.</p>
+              <p id="updateStatusText">Current: v148. Latest: unknown.</p>
               <div class="updateBtnGrid">
                 <button class="miniBtn" id="checkUpdateBtn" type="button">Check for update</button>
                 <button class="miniBtn primaryUpdateBtn hidden" id="forceLatestBtn" type="button">Apply update</button>
@@ -4221,7 +4221,7 @@
             </div>
           </div>
           <div class="drawerFooterTools">
-            <button class="drawerVersionBadge" id="versionPillBtn" type="button" aria-label="App update and version"><strong id="versionLabel">v147</strong><span class="versionUpdateDot" aria-hidden="true"></span></button>
+            <button class="drawerVersionBadge" id="versionPillBtn" type="button" aria-label="App update and version"><strong id="versionLabel">v148</strong><span class="versionUpdateDot" aria-hidden="true"></span></button>
           </div>
         </div>
 
@@ -4229,7 +4229,7 @@
           <div class="subTop"><button class="backBtn" data-back>‹</button><div class="subTitle">Hint &amp; Trainer</div></div>
           <div class="sectionBox">
             <h3>Suggested play</h3>
-            <p id="hintCopy">Expert suggests one play from your cards, the visible table and the latest pickup. Ask again after you play.</p>
+            <p id="hintCopy">Expert looks one move ahead when it can. Each hint shows what to play now and why.</p>
             <div class="controlRow expertHintToggleRow">
               <div>
                 <div class="controlLabel">Show Expert's move on cards</div>
@@ -4598,7 +4598,7 @@
     const DISPLAY_RVAL = { A: 14, K: 13, Q: 12, J: 11, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2 };
     const suitOrder = ['♣', '♦', '♥', '♠'];
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const APP_VERSION = 'v147';
+    const APP_VERSION = 'v148';
     const AI_STEP_MS = 520;
     const AI_CLEAR_MS = 310;
     const CARD_TO_LIVE_MS = 610;
@@ -4684,7 +4684,7 @@
       Easy: 'Easy uses simple legal choices and only light strategy. It prefers obvious safe plays, uses 10s more loosely, and does not plan long clear chains.',
       Medium: 'Medium keeps the same basic instincts but adds better duplicate dumping, moderate pile-risk awareness, and some caution with A, 2, and 10.',
       Hard: 'Hard scores possible moves by clears, point unloads, table progress, overplay risk, opponent threat, endgame blocking, and 10 preservation. It plans follow-ups after clears.',
-      Expert: 'Plays one move at a time. Watches the table and scores, and remembers up to two cards from the latest pickup for two more plays.',
+      Expert: 'Looks one move ahead, especially near the end of a round. Remembers up to two cards from the latest pickup for two more plays.',
       Impossible: 'The former Expert. Tracks public plays all round and simulates possible deals and replies. It cannot see hidden cards.',
       Adaptive: 'Starts at Medium, then uses your Trainer history to select Hard or Expert.',
       'Tries to lose': 'Tries to lose follows the final losing policy: if a pile exists, it tries to overplay and take the pile while avoiding 10s when possible. On a fresh pile, it plays exactly one lowest-value hand card, avoiding 10 if possible. It never voluntarily plays a 10 if another losing option exists.'
@@ -7504,7 +7504,7 @@
       el.newGameDifficultyList.dataset.selectedDifficulty = active;
       renderDifficultyButtonList(el.newGameDifficultyList, { compact: true, active });
       const note = document.getElementById('newGameDifficultyNote');
-      const text = active === 'Expert' ? 'Remembers up to two cards from the last pickup for two plays. No simulations.' :
+      const text = active === 'Expert' ? 'Looks one move ahead. Remembers up to two cards from the last pickup for two plays.' :
         active === 'Impossible' ? 'Uses the full public play history and simulates possible replies.' :
         active === 'Adaptive' ? 'Adjusts from Medium to Expert as you play.' : '';
       if (note.textContent !== text) note.textContent = text;
@@ -8561,9 +8561,19 @@
       else game.observed = game.recentPickup = null;
     }
 
-    // Evaluate the action in front of us. No deal reconstruction, deck odds,
-    // action simulation, or recursive follow-ups. All ranks here are public
-    // faces, our own cards, or the most recent two-card pickup cue.
+    // On a clear we lead again. Look at the cards left after playing the
+    // entire group, including any down cards it uncovers. Never turn one over
+    // in advance. Even an unknown final card is safe on an empty pile.
+    function lastPlayAfterGroup(groups, rank, remaining) {
+      if (remaining===1 && groups.length===1) return {blind:true};
+      if (groups.length!==2) return null;
+      const last=groups.find(g=>g.rank!==rank);
+      if (last.hand.length+last.faceUp.length!==remaining) return null;
+      return {rank:last.rank, label:remaining===1 ? 'your last '+last.rank : remaining+'× '+last.rank};
+    }
+
+    // One follow-up at most. No deal reconstruction, deck odds, simulations
+    // or recursion. Reconsider the actual board before making each play.
     function humanExpert(view, id) {
       const me = view.players[id], next = view.players[nextPlayerId(view,id)];
       const left = remainingCount(me), nextLeft = remainingCount(next);
@@ -8586,19 +8596,30 @@
         const ten=rank==='10', take=!ten && r>top;
         const clear=!take && !ten && run+count>=4;
         const finish=!take && count===left;
+        const last=!take && !finish && lastPlayAfterGroup(groups,rank,left-count);
+        const exit=last && (ten || clear);
         // Keep spare stoppers unless they clear, finish or matter right now.
         let k=count;
-        if (!finish && !clear && ((ten && !urgent) || (r<=2 && !close && left>count+1))) k=1;
+        if (!finish && !clear && !exit && ((ten && !urgent) || (r<=2 && !close && left>count+1))) k=1;
         const move=buildMove(view,id,rank,group.faceUp.map(x=>x.id).concat(group.hand).slice(0,k));
         if (finish) {
           offer(move,1000,'This plays your last cards and ends the round.');
+        } else if (exit) {
+          offer(move,900,last.blind ?
+            'Clear now, then flip your last card on the empty pile to go out. Any rank is safe.' :
+            'Clear now, then play '+last.label+' to go out before anyone else gets a turn.');
         } else if (clear) {
           offer(move,300+k,'Complete the run of four and lead again without spending a 10.');
         } else if (take) {
           // Judge a small pickup from pile size and the top rank alone.
-          const score=(cheap ? 34 - 1.8*top*size - 5*size + move.exposesDown*6 :
+          // A lone low card can be worth taking to free a blocked high pair.
+          // The overplayed copies come back to our hand with the pile.
+          const freeGroup=size===1 && count>=2 && left<=7 && !close && r>=9 && top<=7;
+          const score=freeGroup ? 60 : (cheap ? 34 - 1.8*top*size - 5*size + move.exposesDown*6 :
             -42 - 6*size + 3*move.exposesDown) + r/100;
-          offer(move,score,cheap ? 'Take a small pile to get the lead back and keep your low cards.' :
+          offer(move,score,freeGroup ?
+            'Take the '+rankLabel(top)+' to regain the lead. You can then play '+count+'× '+rank+' on the empty pile.' :
+            cheap ? 'Take a small pile to get the lead back and keep your low cards.' :
             'Take the pile and lead again. These cards return to your hand.');
         } else if (ten) {
           const spend=urgent || left<=2 || (!canPlay && (!cheap || size*top>14));
@@ -8609,7 +8630,11 @@
           const low=r<=2;
           const reply=answers.some(a=>a==='10'||RVAL[a]<=r);
           const trap=nextLeft<=3 && !reply && (low || (answers.length>=nextLeft && nextLeft>0));
-          const gift=move.resultingCount===3 && answers.includes(rank);
+          const gift=move.resultingCount+answers.filter(a=>a===rank).length>=4;
+          // When the turn passes, a return is only a possibility. Prefer
+          // keeping one lower group without giving away a known clear.
+          const setup=last && k===count && !last.blind && !gift && !trap &&
+            nextLeft>1 && RVAL[last.rank]<r;
           let score=r*2 + (k-1)*5 + move.exposesDown*8 + (r>=11?1:0);
           if (low && !urgent && left>3) score-=13*k;
           if (urgent || nearLimit) score+=move.points;
@@ -8617,8 +8642,10 @@
           if (gift) score-=50;
           else if (move.resultingCount===3 && left>k+1) score-=8;
           if (left-k===1) score+=6;
+          if (setup) score+=14;
           if (!size && recent?.seat===id && recent.ranks.includes(rank)) score-=16;
-          offer(move,score,trap ? 'Leave a low rank for the next player, who is close to going out.' :
+          offer(move,score,setup ? 'Save '+last.label+' for a possible finish. If the turn comes back, a lower rank is easier to play.' :
+            trap ? 'Leave a low rank for the next player, who is close to going out.' :
             k>1 ? 'Shed matching cards together and reduce the points in your hand.' :
             move.exposesDown ? 'Open a face-down stack while the table card is safe to play.' :
             r>=11 ? 'Unload a face card while it is safe to play.' :
@@ -11050,7 +11077,7 @@
           if (guidanceKeys.includes(key)) syncToggleButtons();
           if (key === 'showHint') {
             const hintCopy = document.getElementById('hintCopy');
-            if (hintCopy) hintCopy.textContent = 'Expert suggests one play from your cards, the visible table and the latest pickup. Ask again after you play.';
+            if (hintCopy) hintCopy.textContent = 'Expert looks one move ahead when it can. Each hint shows what to play now and why.';
           }
           if (key === 'centerLivePile') {
             state.toggles.centerLivePile = true;
