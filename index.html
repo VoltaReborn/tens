@@ -3879,6 +3879,9 @@
     @media (forced-colors:active) { * { scrollbar-color:auto; } }
     .toast { z-index: 10000; }
     #choiceClose[hidden] { display: none !important; }
+    #choiceClose:not([hidden]) + #choiceNewGame { display: none; }
+    #choiceNewGame { flex-shrink: 0; min-height: 44px; }
+    #newGameConfirmModal { z-index: 7001; }
 
     /* v144: premium home and shared menu surfaces; board geometry is unchanged. */
     .splashOverlay {
@@ -4213,7 +4216,7 @@
           <div class="drawerInlineUpdate collapsed" id="drawerInlineUpdate" aria-live="polite">
             <div class="sectionBox updateMainBox">
               <h3>App update</h3>
-              <p id="updateStatusText">Current: v149. Latest: unknown.</p>
+              <p id="updateStatusText">Current: v150. Latest: unknown.</p>
               <div class="updateBtnGrid">
                 <button class="miniBtn" id="checkUpdateBtn" type="button">Check for update</button>
                 <button class="miniBtn primaryUpdateBtn hidden" id="forceLatestBtn" type="button">Apply update</button>
@@ -4221,7 +4224,7 @@
             </div>
           </div>
           <div class="drawerFooterTools">
-            <button class="drawerVersionBadge" id="versionPillBtn" type="button" aria-label="App update and version"><strong id="versionLabel">v149</strong><span class="versionUpdateDot" aria-hidden="true"></span></button>
+            <button class="drawerVersionBadge" id="versionPillBtn" type="button" aria-label="App update and version"><strong id="versionLabel">v150</strong><span class="versionUpdateDot" aria-hidden="true"></span></button>
           </div>
         </div>
 
@@ -4553,7 +4556,11 @@
 
   <div class="modalOverlay" id="choiceModal" aria-modal="true" role="dialog" aria-label="Choose cards">
     <div class="choicePanel">
-      <div class="modalHead"><strong id="choiceTitle">Choose cards</strong><button class="closeDrawer" id="choiceClose" aria-label="Close chooser">×</button></div>
+      <div class="modalHead">
+        <strong id="choiceTitle">Choose cards</strong>
+        <button class="closeDrawer" id="choiceClose" aria-label="Close chooser">×</button>
+        <button class="miniBtn" id="choiceNewGame" type="button">New game</button>
+      </div>
       <div class="choiceBody" id="choiceBody"></div>
       <div class="choiceActions" id="choiceActions"></div>
     </div>
@@ -4598,12 +4605,11 @@
     const DISPLAY_RVAL = { A: 14, K: 13, Q: 12, J: 11, '10': 10, '9': 9, '8': 8, '7': 7, '6': 6, '5': 5, '4': 4, '3': 3, '2': 2 };
     const suitOrder = ['♣', '♦', '♥', '♠'];
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const APP_VERSION = 'v149';
-    const AI_STEP_MS = 520;
-    const AI_CLEAR_MS = 310;
-    const CARD_TO_LIVE_MS = 610;
-    const CARD_TO_PILE_MS = 625;
-    const LIVE_TO_ARCHIVE_MS = 620;
+    const APP_VERSION = 'v150';
+    const AI_STEP_MS = 145;
+    const CARD_TO_LIVE_MS = 350;
+    const CARD_TO_PILE_MS = 350;
+    const LIVE_TO_ARCHIVE_MS = 330;
     const PREF_KEY = 'tens_mobile_wired_settings_v4';
     const TRAINER_KEY = 'tens_mobile_wired_trainer_v1';
     const GAME_KEY = 'tens_mobile_wired_game_v1';
@@ -5223,7 +5229,7 @@
         } else if (game.roundActive && currentPlayer()?.isHuman) {
           scheduleYourTurnAnimation(420);
         } else if (game.roundActive && currentPlayer() && !currentPlayer().isHuman) {
-          scheduleAiIfNeeded(650);
+          scheduleAiIfNeeded(260);
         }
         return true;
       } catch (err) {
@@ -5342,6 +5348,7 @@
       }
 
       startObservations(game);
+      // A fresh map also identifies this deal to every asynchronous move.
       game.cardsById = {};
       game.pile = [];
       game.currentValue = null;
@@ -5381,7 +5388,7 @@
       renderAll();
       saveGameProgress({ checkpoint: true, newMatch: newMatch || rosterChanged });
       if (currentPlayer()?.isHuman) scheduleYourTurnAnimation(520);
-      scheduleAiIfNeeded(650);
+      scheduleAiIfNeeded(260);
     }
 
     function updateStatusText(text) {
@@ -5453,8 +5460,10 @@
     }
 
     function scheduleYourTurnAnimation(delay = 120) {
+      const deal = game.cardsById;
       if (!game.roundActive || !currentPlayer()?.isHuman) return;
       setTimeout(() => {
+        if (deal !== game.cardsById) return;
         if (game.roundActive && !game.uiLock && currentPlayer()?.isHuman) showYourTurnAnimation();
       }, delay);
     }
@@ -5468,7 +5477,6 @@
 
     async function finishAiToHumanTurnReveal() {
       if (!game.pendingAiToHumanTurnReveal) return false;
-      await sleep(170);
       game.pendingAiToHumanTurnReveal = false;
       renderAll();
       return true;
@@ -5658,6 +5666,7 @@
 
 
     async function animateCardsToFinalLive(cardIds, playerId, sourceRects = null, renderFirst = true, view = null) {
+      const deal = game.cardsById;
       const ids = [...new Set((cardIds || []).filter(Boolean))];
       if (!ids.length) {
         if (renderFirst) (view ? view.render() : renderAll());
@@ -5679,6 +5688,7 @@
         if (view) ids.forEach(id => { const node = view.find(id); if (node) { node.classList.add('clearSourceHidden'); targetNodes.push(node); } });
         if (!view) layoutAll();
         await new Promise(resolve => requestAnimationFrame(resolve));
+        if (deal !== game.cardsById) return;
         if (!view) layoutAll();
 
         const targets = ids.map((id, i) => {
@@ -5809,6 +5819,7 @@
     }
 
     async function animatePlayIntoLiveAndShiftArchive(cardIds, playerId, sourceRects, shiftedLiveIds, options = {}) {
+      const deal = game.cardsById;
       const ids = [...new Set((shiftedLiveIds || []).filter(Boolean))];
       if (options.skipIncoming) {
         if (ids.length) await animateLiveCardsToArchive(ids);
@@ -5833,8 +5844,9 @@
       // Move the old live card(s) first, then let the incoming card(s) start a beat later,
       // so the handoff reads as the old active set making room for the new one.
       const archivePromise = animateLiveCardsToArchive(ids);
-      const overlapDelay = Math.max(155, Math.min(235, 175 + cardIds.length * 12));
+      const overlapDelay = Math.min(115, 65 + cardIds.length * 8);
       await sleep(overlapDelay);
+      if (deal !== game.cardsById) return;
       const playPromise = animateCardsToFinalLive(cardIds, playerId, sourceRects, false);
       await Promise.all([archivePromise, playPromise]);
     }
@@ -5846,6 +5858,7 @@
     }
 
     async function animateLiveCardsToArchive(cardIds) {
+      const deal = game.cardsById;
       const ids = [...new Set((cardIds || []).filter(Boolean))];
       if (!ids.length) {
         renderAll();
@@ -5897,6 +5910,7 @@
 
       layoutAll();
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (deal !== game.cardsById) return;
       layoutAll();
 
       const targets = ids.map((id, i) => {
@@ -5958,11 +5972,11 @@
     }
 
     function flashOverplayText(view = null) {
-      return flashBadgeText('OVERPLAY!', 'overplayBurst', 2700, 0.24, view);
+      return flashBadgeText('OVERPLAY!', 'overplayBurst', 1150, 0.24, view);
     }
 
     function flashClearText(view = null) {
-      return flashBadgeText('CLEAR!', 'clearBurst', 1350, 0.24, view);
+      return flashBadgeText('CLEAR!', 'clearBurst', 850, 0.24, view);
     }
 
     function flashTenText(view = null) {
@@ -5981,7 +5995,7 @@
         { transform: 'translate(-50%, -50%) scale(1.18)', opacity: 1, filter: 'brightness(1.55)', offset: .46 },
         { transform: 'translate(-50%, -50%) scale(1.10)', opacity: 1, filter: 'brightness(1.28)', offset: .78 },
         { transform: 'translate(-50%, -50%) scale(1.44)', opacity: 0, filter: 'brightness(1.75)' }
-      ], { duration: 1180, easing: 'cubic-bezier(.2,.78,.16,1)', fill: 'forwards' });
+      ], { duration: 830, easing: 'cubic-bezier(.2,.78,.16,1)', fill: 'forwards' });
       anim.finished.finally(() => burst.remove()).catch(() => burst.remove());
       return anim.finished.catch(() => {});
     }
@@ -6025,7 +6039,7 @@
             { transform: `translate(${tx * .72}px, ${ty * .72 + lift * .25}px) rotate(${rot * .62}deg) scale(${scaleToLive})`, opacity: 1, filter: 'brightness(1.22)', offset: .58 },
             { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${scaleToLive})`, opacity: 1, filter: 'brightness(1.35)', offset: .86 },
             { transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${scaleToLive})`, opacity: .94, filter: 'brightness(1.55)' }
-          ], { duration: 920 + Math.min(95, cardIds.length * 23), easing: 'cubic-bezier(.18,.82,.22,1)', fill: 'forwards' });
+          ], { duration: 420 + Math.min(75, cardIds.length * 16), easing: 'cubic-bezier(.18,.82,.22,1)', fill: 'forwards' });
           animations.push(anim.finished.catch(() => {}));
           anim.finished.finally(() => sprite.remove()).catch(() => sprite.remove());
         });
@@ -6153,16 +6167,19 @@
           { transform: `translate3d(calc(-50% + ${centerDx * .38}px), calc(-50% + ${centerDy * .38}px), 0) scale(${Math.max(1.35, centerScale * .48)})`, opacity: 1, filter: 'none', offset: .34 },
           { transform: `translate3d(calc(-50% + ${centerDx * .82}px), calc(-50% + ${centerDy * .82}px), 0) scale(${centerScale * .93})`, opacity: 1, filter: 'none', offset: .74 },
           { transform: centerTransform, opacity: 1, filter: 'none' }
-        ], { duration: 465, easing: 'cubic-bezier(.20,.82,.22,1)', fill: 'forwards' });
+        ], { duration: 240, easing: 'cubic-bezier(.20,.82,.22,1)', fill: 'forwards' });
 
         await phase1.finished.catch(() => {});
 
         // The count should change exactly when the pickup cards finish hitting the centered count.
         await hitPromise.catch(() => {});
+        if (!burst.isConnected) return;
         if (state.toggles.overplayCountSteps && newCount > oldCount) {
-          const maxSteps = Math.min(24, newCount - oldCount);
-          const stepDelay = Math.max(22, Math.min(58, 720 / Math.max(1, maxSteps)));
-          for (let value = oldCount + 1; value <= newCount; value++) {
+          const steps = Math.min(10, newCount - oldCount);
+          const stepDelay = Math.min(40, 240 / steps);
+          for (let i = 1; i <= steps; i++) {
+            if (!burst.isConnected) return;
+            const value = oldCount + Math.round(i * (newCount - oldCount) / steps);
             pill.textContent = `${value} hand`;
             burst.textContent = `${value} hand`;
             await sleep(stepDelay);
@@ -6196,10 +6213,10 @@
           { transform: centerTransform, opacity: 1, filter: 'none' },
           { transform: `translate3d(calc(-50% + ${centerDx}px), calc(-50% + ${centerDy}px), 0) scale(${centerScale * 1.17})`, opacity: 1, filter: 'none', offset: .44 },
           { transform: centerTransform, opacity: 1, filter: 'none' }
-        ], { duration: 420, easing: 'cubic-bezier(.18,.76,.22,1)', fill: 'forwards' });
+        ], { duration: 190, easing: 'cubic-bezier(.18,.76,.22,1)', fill: 'forwards' });
 
         await pulse.finished.catch(() => {});
-        await sleep(80);
+        if (!burst.isConnected) return;
 
         // Finish the return by animating the badge's real fixed rectangle into the
         // final pill rectangle. This avoids ending on a transformed clone that can
@@ -6261,7 +6278,7 @@
             opacity: 1,
             filter: 'none'
           }
-        ], { duration: 575, easing: 'cubic-bezier(.22,.82,.22,1)', fill: 'forwards' });
+        ], { duration: 275, easing: 'cubic-bezier(.22,.82,.22,1)', fill: 'forwards' });
 
         await phase2.finished.catch(() => {});
         phase2.cancel();
@@ -6368,6 +6385,7 @@
     }
 
     async function animateHumanPilePickupToHand(pickupIds, playerId, sourceRectsById = {}) {
+      const deal = game.cardsById;
       const player = game.players[playerId];
       if (!player?.isHuman || !animationsEnabled()) return;
       const uniquePickupIds = [...new Set((pickupIds || []).filter(Boolean))];
@@ -6416,6 +6434,7 @@
       // their final spots, incoming cards reserve space invisibly until the sprites land.
       renderHumanHandPickupPreview(finalHandIds, incomingIds);
       await new Promise(resolve => requestAnimationFrame(resolve));
+      if (deal !== game.cardsById) return;
 
       const fallbackRect = el.handPanel.getBoundingClientRect();
       const cols = finalHandIds.length <= 12 ? 6 : 8;
@@ -6541,7 +6560,7 @@
           const lift = -20 - Math.min(18, uniqueIds.length * 1.15);
           const rot = (i % 2 ? 1 : -1) * (6 + (i % 5) * 3.0);
           const delay = Math.min(opponentCountPickup ? 210 : 118, i * (opponentCountPickup ? 30 : 15));
-          const duration = opponentCountPickup ? 1280 + Math.min(220, uniqueIds.length * 12) : 610;
+          const duration = opponentCountPickup ? 500 + Math.min(110, uniqueIds.length * 8) : 390;
           const impactAt = delay + duration * (opponentCountPickup ? 0.86 : 0.86);
           latestImpactMs = Math.max(latestImpactMs, impactAt);
           const anim = sprite.animate([
@@ -6557,7 +6576,7 @@
 
         const cardsPromise = Promise.all(animations);
         const impactPromise = opponentCountPickup
-          ? sleep(Math.max(380, latestImpactMs - 70))
+          ? sleep(Math.max(200, latestImpactMs - 40))
           : cardsPromise;
         const countPromise = opponentCountPickup
           ? animateOpponentHandCountPickup(playerId, pickupCount, impactPromise)
@@ -7044,11 +7063,12 @@
         const easeOut = t => 1 - Math.pow(1 - t, 3);
         const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         const startAt = performance.now();
-        const flipGrowDur = 330;
-        const travelDur = 520;
+        const flipGrowDur = 215;
+        const travelDur = 295;
         const total = flipGrowDur + travelDur;
 
         const step = now => {
+          if (!wrap.isConnected) { releaseSourceHold(); resolve(); return; }
           const elapsed = now - startAt;
 
           if (elapsed < flipGrowDur) {
@@ -8789,16 +8809,16 @@
     }
 
     async function runAiTurn() {
-      if (!game.roundActive || game.uiLock) return;
+      if (newGameSetupOpen() || !game.roundActive || game.uiLock) return;
       const player = currentPlayer();
       if (!player || player.isHuman) return;
       const deal = game.cardsById;
       game.uiLock = true;
       renderAll();
       try {
-        await sleep(220);
+        // One cue per play. Card movement supplies the rest of the pacing.
         let guard = 0;
-        while (game.roundActive && currentPlayer() && !currentPlayer().isHuman && guard < 32) {
+        while (!newGameSetupOpen() && game.roundActive && currentPlayer() && !currentPlayer().isHuman && guard < 32) {
           guard++;
           const ai = currentPlayer();
           const turnAtStart = game.turn;
@@ -8806,26 +8826,28 @@
           const move = plan.sequence[0];
           if (!move) break;
           showAction(`${ai.name}: ${describeMove(move)}`);
-          await sleep(170);
+          await sleep(90);
+          if (deal !== game.cardsById || newGameSetupOpen()) break;
           if (move.type === 'blind') await executeBlindMove(ai.id, move.stackIndex, true);
           else await executeVisibleMove(ai.id, move.cardIds, { isAi: true, aiPlan: plan });
 
+          if (deal !== game.cardsById) return;
           // If an async animation hiccup leaves the turn sitting on the AI after a normal non-continuing play,
           // advance from the player who actually moved instead of trusting a possibly stale turn pointer.
           if (game.roundActive && currentPlayer()?.id === turnAtStart && move.type === 'visible' && !move.overplay && !move.willClear && move.rank !== '10') {
             advanceTurn(turnAtStart);
           }
 
-          if (!game.roundActive) break;
-          await sleep(AI_STEP_MS);
-          if (deal !== game.cardsById) break;
+          if (!game.roundActive || newGameSetupOpen()) break;
           if (game.roundActive && currentPlayer()?.isHuman && ai.id < state.aiCount) {
             console.warn('AI turn progression recovered from premature human turn after', ai.name);
             game.turn = ai.id + 1;
             saveGameProgress({ checkpoint: true });
             renderAll();
           }
-          if (!game.roundActive || currentPlayer()?.isHuman) break;
+          if (currentPlayer()?.isHuman) break;
+          await sleep(animationsEnabled() ? AI_STEP_MS : 125);
+          if (deal !== game.cardsById) return;
         }
       } catch (err) {
         console.error('AI turn error:', err);
@@ -8844,7 +8866,7 @@
       const deal = game.cardsById;
       setTimeout(() => {
         if (deal !== game.cardsById) return;
-        if (!game.roundActive || !currentPlayer() || currentPlayer().isHuman) return;
+        if (newGameSetupOpen() || !game.roundActive || !currentPlayer() || currentPlayer().isHuman) return;
         if (game.uiLock) {
           if (attempt < 10) scheduleAiIfNeeded(140, attempt + 1);
           return;
@@ -9071,6 +9093,7 @@
     }
 
     async function executeHumanVisible(cardIds, confirmedPickup = false) {
+      const deal = game.cardsById;
       if (!game.roundActive || game.uiLock || game.turn !== 0) return;
       cardIds = normalizePlayableVisibleCardIds(0, cardIds);
       if (!cardIds.length) return;
@@ -9094,8 +9117,9 @@
         const expert = expertPlanForCurrentBoard();
         await executeVisibleMove(0, cardIds, { isAi: false, expertBefore: expert, beforeSim: before });
       } finally {
+        if (deal !== game.cardsById) return;
         game.uiLock = false;
-        if (game.roundActive && game.turn === 0 && playQueuedHumanMoveIfAny()) return;
+        if (!newGameSetupOpen() && game.roundActive && game.turn === 0 && playQueuedHumanMoveIfAny()) return;
         clearHumanMoveQueue();
         renderAll();
         if (game.roundActive && currentPlayer() && !currentPlayer().isHuman) {
@@ -9105,6 +9129,7 @@
     }
 
     async function executeVisibleMove(playerId, cardIds, { isAi = false, expertBefore = null, beforeSim = null, flip = null } = {}) {
+      const deal = game.cardsById;
       if (!game.roundActive || game.turn !== playerId || !game.players[playerId]) return;
       const player = game.players[playerId];
       cardIds = normalizePlayableVisibleCardIds(playerId, cardIds);
@@ -9131,12 +9156,14 @@
         showAction(`${playerDoes(player, 'overplay', 'overplays')} ${move.count}× ${rank} — pickup`);
         try {
           releaseOverplaySources = await animateOverplayToPile(cardIds, playerId, motionSources, { keepSourcesHidden: true });
+          if (deal !== game.cardsById) return;
           showAction(playerTakesPile(player), 'Overplay: take the pile, then play again.');
           const selected = new Set(cardIds);
           const selectedFaceUpCount = player.stacks.reduce((sum, stack) => sum + ((stack.up && selected.has(stack.up)) ? 1 : 0), 0);
           const projectedPickupHandCount = player.hand.length + oldPile.length + selectedFaceUpCount;
           const pickupSourceRects = overplayPickupSourceRectsById(cardIds);
           await animatePilePickup(oldPile.concat(cardIds), playerId, pickupSourceRects, projectedPickupHandCount);
+          if (deal !== game.cardsById) return;
           notePlay(game, playerId, move);
           notePile(game, playerId, cardIds);
           // Hand overplay cards stay in hand. Face-up overplay cards are moved into hand.
@@ -9176,10 +9203,11 @@
       addLog(`${playerDoes(player, 'play', 'plays')} ${move.count}× ${rank}`, sourceText(move) + (move.isTen ? ' 10 clears the pile.' : ''), snapshot);
       showAction(`${playerDoes(player, 'play', 'plays')} ${move.count}× ${rank}${move.isTen ? ' — clear' : ''}`);
       await animatePlayIntoLiveAndShiftArchive(cardIds, playerId, motionSources, shiftedLiveIds);
-      if (isAi) await sleep(Math.max(280, AI_STEP_MS * 0.38));
+      if (deal !== game.cardsById) return;
 
       if (move.isTen) {
         await clearPile(playerId, `${move.count}× 10 clear`, snapshot);
+        if (deal !== game.cardsById) return;
         if (!isAi) finalizeTrainerMove(trainerMove, expertBefore, beforeSim || cloneSim());
         if (checkRoundOver(playerId)) return;
         await continueSamePlayer(playerId);
@@ -9190,6 +9218,7 @@
       if (game.currentCount >= 4) {
         const clearSnap = game.pile.slice();
         await clearPile(playerId, `${rank} reached ${game.currentCount}`, clearSnap);
+        if (deal !== game.cardsById) return;
         if (!isAi) finalizeTrainerMove(trainerMove, expertBefore, beforeSim || cloneSim());
         if (checkRoundOver(playerId)) return;
         await continueSamePlayer(playerId);
@@ -9217,6 +9246,7 @@
     }
 
     async function clearPile(playerId, reason, snapshot) {
+      const deal = game.cardsById;
       const player = game.players[playerId];
       const clearSnapshot = (snapshot && snapshot.length ? snapshot.slice() : game.pile.slice());
       game.clearInProgress = true;
@@ -9229,20 +9259,18 @@
           textPromise = isTenClear ? flashTenText() : flashClearText();
         }
         await animatePileClear(clearSnapshot);
+        if (deal !== game.cardsById) return;
         notePile(game);
         game.pile = [];
         recomputeActive();
         renderAll();
-        if (player?.isHuman) {
-          // The burst text is decoration. Do not keep the hand locked after the cards stop moving.
-          void textPromise;
-        } else {
-          await textPromise;
-          await sleep(AI_CLEAR_MS);
-        }
+        // Decorative text never holds the next play.
+        void textPromise;
       } finally {
-        game.clearInProgress = false;
-        scheduleSaveGameProgress(60);
+        if (deal === game.cardsById) {
+          game.clearInProgress = false;
+          scheduleSaveGameProgress(60);
+        }
       }
     }
 
@@ -9250,10 +9278,10 @@
       game.turn = playerId;
       saveGameProgress({ checkpoint: true });
       renderAll();
-      if (!game.players[playerId]?.isHuman) await sleep(120);
     }
 
     function advanceTurn(fromPlayerId = game.turn) {
+      const deal = game.cardsById;
       const base = Number.isInteger(fromPlayerId) ? fromPlayerId : game.turn;
       const previousPlayer = game.players[base];
       game.turn = (base + 1) % game.players.length;
@@ -9264,6 +9292,7 @@
       if (aiToHuman) {
         beginAiToHumanTurnReveal();
         setTimeout(() => {
+          if (deal !== game.cardsById) return;
           if (game.pendingAiToHumanTurnReveal && game.roundActive && !game.uiLock && currentPlayer()?.isHuman) {
             game.pendingAiToHumanTurnReveal = false;
             renderAll();
@@ -9273,7 +9302,7 @@
         renderAll();
       }
 
-      if (!nextPlayer?.isHuman) scheduleAiIfNeeded(160);
+      if (!game.uiLock && !nextPlayer?.isHuman) scheduleAiIfNeeded(100);
     }
 
     function cardIdsLeftByZone(player) {
@@ -9484,6 +9513,7 @@
     }
 
     async function executeHumanBlind(stackIndex) {
+      const deal = game.cardsById;
       if (!game.roundActive || game.uiLock || game.turn !== 0) return;
       game.uiLock = true;
       renderAll();
@@ -9492,8 +9522,9 @@
         const expert = expertPlanForCurrentBoard();
         await executeBlindMove(0, stackIndex, false, expert, before);
       } finally {
+        if (deal !== game.cardsById) return;
         game.uiLock = false;
-        if (game.roundActive && game.turn === 0 && playQueuedHumanMoveIfAny()) return;
+        if (!newGameSetupOpen() && game.roundActive && game.turn === 0 && playQueuedHumanMoveIfAny()) return;
         clearHumanMoveQueue();
         renderAll();
         if (game.roundActive && currentPlayer() && !currentPlayer().isHuman) {
@@ -9528,6 +9559,7 @@
     }
 
     async function executeBlindMove(playerId, stackIndex, isAi = false, expertBefore = null, beforeSim = null) {
+      const deal = game.cardsById;
       if (!game.roundActive || game.turn !== playerId || !game.players[playerId]) return;
       const player = game.players[playerId];
       const stack = player.stacks[stackIndex];
@@ -9542,9 +9574,11 @@
       if (!isAi) recordTrainerBeforeMove(move, expertBefore, beforeSim || cloneSim());
 
       await animateBlindFlipCard(playerId, stackIndex, cardId, card, flipSource);
+      if (deal !== game.cardsById) return;
       const overplay = card.rank !== '10' && game.currentValue !== null && RVAL[card.rank] > game.currentValue;
       if (overplay) {
         const extraIds = (!isAi && player.isHuman) ? await chooseHumanBlindOverplayExtras(card.rank, cardId, expertBefore, beforeSim) : [];
+        if (deal !== game.cardsById) return;
         const allOverplayIds = [cardId, ...extraIds];
         if (!isAi && player.isHuman) activateHumanMoveQueue(allOverplayIds);
         const extraSources = extraIds.length ? captureMoveSources(extraIds, playerId) : [];
@@ -9554,6 +9588,7 @@
         let releaseExtraSources = null;
         try {
           if (extraIds.length) releaseExtraSources = await animateOverplayToPile(extraIds, playerId, extraSources, { keepSourcesHidden: true });
+          if (deal !== game.cardsById) return;
           if (extraIds.length) notePlay(game, playerId, buildMove(game, playerId, card.rank, extraIds));
           removeSelectedCards(player, extraIds);
           game.pile.push(...allOverplayIds);
@@ -9564,6 +9599,7 @@
           showAction(playerTakesPile(player), 'Overplay: take the pile, then play again.');
           const projectedPickupHandCount = player.hand.length + game.pile.length;
           await animatePilePickup(game.pile.slice(), playerId, {}, projectedPickupHandCount);
+          if (deal !== game.cardsById) return;
           // The OVERPLAY badge may linger, but it should never delay the next playable moment.
           void badgePromise;
           notePile(game, playerId);
@@ -9576,7 +9612,6 @@
         } finally {
           if (releaseExtraSources) releaseExtraSources();
         }
-        if (isAi) await sleep(Math.max(180, AI_STEP_MS * 0.45));
         if (checkRoundOver(playerId)) return;
         await continueSamePlayer(playerId);
         return;
@@ -9595,11 +9630,12 @@
       addLog(`${playerDoes(player, 'flip', 'flips')} ${card.rank}`, `${card.rank === '10' ? '10 clears the pile.' : 'The flipped card is played.'}`, game.pile.slice());
       showAction(`${playerDoes(player, 'flip', 'flips')} ${card.rank}${card.rank === '10' ? ' — clear' : ''}`);
       await animatePlayIntoLiveAndShiftArchive([cardId], playerId, flipSource, shiftedLiveIds, { skipIncoming: true });
-      if (isAi) await sleep(Math.max(280, AI_STEP_MS * 0.38));
+      if (deal !== game.cardsById) return;
 
       if (card.rank === '10') {
         const snap = game.pile.slice();
         await clearPile(playerId, '10 blind clear', snap);
+        if (deal !== game.cardsById) return;
         if (!isAi) finalizeTrainerMove(move, expertBefore, beforeSim || cloneSim());
         if (checkRoundOver(playerId)) return;
         await continueSamePlayer(playerId);
@@ -9664,10 +9700,12 @@
     }
 
     async function finishAfterBlindLegal(playerId, move, expertBefore, beforeSim, isAi) {
+      const deal = game.cardsById;
       recomputeActive();
       if (game.currentCount >= 4) {
         const snap = game.pile.slice();
         await clearPile(playerId, `${rankLabel(game.currentValue)} reached ${game.currentCount}`, snap);
+        if (deal !== game.cardsById) return;
         if (!isAi) finalizeTrainerMove(move, expertBefore, beforeSim || cloneSim());
         if (checkRoundOver(playerId)) return;
         await continueSamePlayer(playerId);
@@ -10262,8 +10300,11 @@
       node.style.removeProperty('--racer-color');
     }
 
+    function newGameSetupOpen() {
+      return el.newGameConfirmModal.classList.contains('open');
+    }
+
     function openNewGameConfirm() {
-      if (game.uiLock || requiredBlindChoice) { toast('Finish the current move first.'); return; }
       syncNewGameSetupControls();
       document.getElementById('newGameSetupCopy').textContent = hasContinuableGameProgress() || game.roundActive
         ? 'Starting a new game will replace your saved game.'
@@ -10272,11 +10313,13 @@
     }
 
     function closeNewGameConfirm() {
+      if (!newGameSetupOpen()) return;
+      if (!game.uiLock) scheduleAiIfNeeded(60);
       if (el.newGameConfirmModal) el.newGameConfirmModal.classList.remove('open');
     }
 
     function confirmStartNewGame() {
-      if (game.uiLock || requiredBlindChoice) { toast('Finish the current move first.'); return; }
+      if (!newGameSetupOpen()) return;
       const nextAiCount = validAiCount(el.newGameAiCount ? el.newGameAiCount.value : state.aiCount);
       const nextDifficulty = el.newGameDifficultyList?.dataset.selectedDifficulty || state.difficulty;
       setAiCountForNextGame(nextAiCount);
@@ -10285,7 +10328,19 @@
         if (el.difficultySelect) el.difficultySelect.value = state.difficulty;
       }
       savePrefs();
-      closeNewGameConfirm();
+      el.newGameConfirmModal.classList.remove('open');
+      requiredBlindChoice = false;
+      closeChoice();
+      el.choiceActions.replaceChildren();
+      closeRoundModal(false);
+      el.roundReturnBtn?.classList.remove('show');
+      clearHumanMoveQueue();
+      game.clearInProgress = false;
+      // Drop the previous deal's transient visuals before rendering the new cards.
+      document.querySelectorAll('.motionSprite,.blindFlipSprite,.pickupCountBurst,.opponentHandFocusClone,.clearSpark,.clearParticle,.tenBurst,.clearBurst,.overplayBurst,.yourTurnBurst').forEach(node => {
+        node.getAnimations?.().forEach(animation => animation.cancel());
+        node.remove();
+      });
       if (el.drawer) el.drawer.classList.remove('open');
       showHome();
       const splashVisible = !!(el.splashOverlay && !el.splashOverlay.classList.contains('hidden'));
@@ -11134,6 +11189,7 @@
       on(document.getElementById('closeLog'), 'click', () => el.logModal?.classList.remove('open'));
       on(el.logModal, 'click', event => { if (event.target === el.logModal) el.logModal.classList.remove('open'); });
       on(document.getElementById('choiceClose'), 'click', closeChoice);
+      on(document.getElementById('choiceNewGame'), 'click', openNewGameConfirm);
       on(el.choiceModal, 'click', event => { if (event.target === el.choiceModal) closeChoice(); });
       const legacyStartBtn = document.getElementById('mockStartBtn');
       if (legacyStartBtn) legacyStartBtn.addEventListener('click', openNewGameConfirm);
@@ -11163,7 +11219,8 @@
         .filter(node=>!node.disabled && node.tabIndex>=0 && node.getClientRects().length &&
           getComputedStyle(node).visibility!=='hidden' && !node.closest('[inert]'));
       function sync() {
-        const modal = modals.findLast(m=>m.classList.contains('open'));
+        // A flip or a round may finish underneath an already open setup.
+        const modal = newGameSetupOpen() ? el.newGameConfirmModal : modals.findLast(m=>m.classList.contains('open'));
         const drawer = el.drawer.classList.contains('open');
         const splash = !el.splashOverlay.classList.contains('hidden');
         const area = modal || (drawer ? el.drawer : null);
@@ -11198,6 +11255,7 @@
           event.preventDefault();
           if (active===el.choiceModal) closeChoice();
           else if (active===el.roundModal) closeRoundModal();
+          else if (active===el.newGameConfirmModal) closeNewGameConfirm();
           else active.classList.remove('open');
         } else if (event.key==='Tab') {
           const list=targets(active), first=list[0], last=list.at(-1);
